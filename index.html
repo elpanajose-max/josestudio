@@ -1227,7 +1227,7 @@
       faltan.forEach(function (id) {
         var d = r && r[id]; muestras[id] = (typeof d === 'string' && d.indexOf('data:image/webp;base64,') === 0) ? d : '';
         if (muestras[id]) document.querySelectorAll('.mini[data-est="' + id + '"]').forEach(function (mi) { if (!mi.querySelector('img')) { var x = document.createElement('img'); x.alt = ''; x.src = muestras[id]; mi.appendChild(x); } });
-        document.querySelectorAll('.est[data-id="' + id + '"]').forEach(function (t) {
+        document.querySelectorAll('.est[data-id="' + id + '"], .ej[data-id="' + id + '"]').forEach(function (t) {      // tarjetas de estilos y de «Quiero algo así»
           var im = t.querySelector('img');
           if (muestras[id] && im) { im.src = muestras[id]; im.className = 'ya'; } else { t.querySelector('.ph span').textContent = 'Muestra en preparación'; }
         });
