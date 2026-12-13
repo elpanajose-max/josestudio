@@ -49,6 +49,14 @@
   .hero { position:relative; margin:0 auto; max-width:1100px; height:118vw; max-height:520px; min-height:380px; overflow:hidden; background:#000; }
   .hero img, .hero video, .hero .hero-ph { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .hero .hero-ph { background:var(--sup); }
+  /* carrusel de portadas: varios videos apilados; se cambian solos, con los puntos, las flechas o deslizando con el dedo */
+  .hero video.dia, .portada video.dia { transition:opacity .9s; } .hero video.dia.fuera, .portada video.dia.fuera { opacity:0; }
+  .car-pts { position:absolute; z-index:3; top:14px; right:16px; display:flex; gap:7px; align-items:center; }
+  .car-pts button { width:8px; height:8px; min-height:0; min-width:0; margin:0; padding:0; border:0; border-radius:4px; background:rgba(255,255,255,.4); cursor:pointer; transition:width .3s, background .3s; box-shadow:none; }
+  .car-pts button.activo { width:22px; background:#fff; }
+  .car-fl { position:absolute; z-index:3; top:50%; width:40px; height:40px; min-height:0; margin:-20px 0 0; padding:0; border:1px solid rgba(255,255,255,.28); border-radius:50%; background:rgba(0,0,0,.5); color:#fff; font-size:22px; line-height:1; cursor:pointer; display:none; box-shadow:none; }
+  .car-fl.izq { left:10px; } .car-fl.der { right:10px; }
+  @media (min-width:900px) and (hover:hover) { .hero:hover .car-fl, .portada:hover .car-fl { display:block; } }
   .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, transparent 30%, var(--bg) 94%), linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.42)); }
   .hero-txt { position:absolute; left:0; right:0; bottom:22px; z-index:2; padding:0 18px; max-width:760px; margin:0 auto; }
   .hero-txt h2 { font-size:clamp(38px,11vw,64px); font-weight:700; line-height:.98; letter-spacing:-.025em; margin:0; }
@@ -108,6 +116,8 @@
   .est, .est:hover:not(:disabled) { position:relative; display:block; aspect-ratio:9/14; min-height:0; padding:0; overflow:hidden; text-align:left; border-radius:18px; background:var(--sup); }
   .est img, .ej img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .4s; }
   .est img.ya, .ej img.ya { opacity:1; }
+  .est video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .5s; pointer-events:none; }
+  .est video.ya { opacity:1; }
   .ph { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:0 10px 44px; background:var(--sup2); color:rgba(255,255,255,.62); font-size:12px; text-align:center; }
   .ph i { font-style:normal; font-size:50px; font-weight:700; line-height:1; color:rgba(255,255,255,.3); }
   .est .pie, .ej .pie { position:absolute; left:0; right:0; bottom:0; padding:40px 11px 11px; background:linear-gradient(transparent, rgba(0,0,0,.9)); }
@@ -410,11 +420,12 @@
   <section id="vTerminos" class="tarjeta oculto">
     <h2 style="margin-top:0">Términos de uso</h2>
     <ol class="terminos">
-      <li>Los videos los hace José con herramientas de inteligencia artificial y se indica que están hechos con IA.</li>
+      <li>Los videos los hace José con herramientas de inteligencia artificial y se indica que están hechos con IA. La excepción son los <b>videos sin IA</b>, que se montan solo con tus propios videos y fotos.</li>
       <li>Cada video es <b>propiedad compartida</b> de José y de la persona que lo pidió: ambos pueden usarlo.</li>
       <li>José puede rechazar o cambiar cualquier pedido, sin tener que dar explicaciones.</li>
-      <li>No se hacen videos con personas reales, marcas, personajes o música con derechos de autor, ni contenido para adultos, violento o que pueda dañar a menores.</li>
-      <li>Solo sube imágenes, videos o audios que sean tuyos o libres de derechos, y sin personas reales reconocibles.</li>
+      <li>No se crean con IA videos de personas reales. No se usan marcas, personajes o música con derechos de autor, ni contenido para adultos, violento o que pueda dañar a menores.</li>
+      <li>Solo sube imágenes, videos o audios que sean tuyos o libres de derechos. En los pedidos con IA, sin personas reales reconocibles.</li>
+      <li><b>Videos sin IA:</b> puedes subir videos y fotos tuyos donde salgan personas reales. Al enviarlos aceptas que José los use para hacer tu video y declaras que tienes el permiso de todas las personas que aparecen (y de sus padres o tutores si son menores de edad). Si alguien retira su permiso, avisa a José y ese material se deja de usar y se borra.</li>
       <li>Lo que envías se revisa antes de hacer nada. Los archivos que subes se borran a los 60 días.</li>
       <li>Los videos terminados se ven en tu <b>galería, solo para ver</b>. Para descargar uno hay que pedir permiso y José debe aceptarlo. Una descarga autorizada está disponible 14 días.</li>
       <li>Este portal no publica nada en ninguna red social. Si publicas un video, eres responsable de cómo lo usas.</li>
@@ -431,6 +442,7 @@
       <button type="button" class="grupo">General</button>
       <button type="button" data-pest="pEstilos" class="activo base"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</button>
       <button type="button" data-pest="pNuevo" class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Crear<span class="largo"> video</span></span></button>
+      <button type="button" data-pest="pNuevo" data-modo="sinia" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>Video sin IA</button>
       <button type="button" class="grupo">Recursos</button>
       <button type="button" data-pest="pEstilos" data-modo="estilos" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/></svg>Estilos visuales</button>
       <button type="button" data-pest="pVoces" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>Voces</button>
@@ -451,7 +463,7 @@
           <span class="sobre" id="saludo">Hola</span>
           <h2>Convierte tus ideas<br>en videos <em>increíbles.</em></h2>
           <p>Cuéntala con tus palabras o con tu voz. José la revisa y la crea con IA.</p>
-          <div class="portada-bot"><button id="btnCrear" class="principal" type="button">▶&nbsp; Crear nuevo video</button><span class="cupo" id="cupo"></span></div>
+          <div class="portada-bot"><button id="btnCrear" class="principal" type="button">▶&nbsp; Crear nuevo video</button><button id="btnSinIA" type="button">Video sin IA · con mis videos y fotos</button><span class="cupo" id="cupo"></span></div>
         </div>
       </div>
       <div class="sec-cab" id="secEstilos"><h3>Estilos visuales</h3><a href="#" id="lnkTodosEst">Ver todos →</a></div>
@@ -473,6 +485,7 @@
     <div id="pNuevo" class="tarjeta pest oculto">
       <div class="pasos-cab"><span id="pasoTxt"></span><b id="cupoPaso"></b></div>
       <div class="barra"><div id="pasoBarra"></div></div>
+      <div id="modoIA" class="chips" style="padding-bottom:4px"><button type="button" data-m="ia">Con IA</button><button type="button" data-m="sin">Sin IA · mis videos y fotos</button></div>
 
       <div class="paso">
         <h2>¿Para qué canal es?</h2>
@@ -507,11 +520,22 @@
       </div>
 
       <div class="paso oculto">
+        <div id="cajaSinIA" class="oculto">
+          <h2>Video sin IA</h2>
+          <p class="ayuda">Tu video se hace solo con los videos y fotos reales que tú subas. No se crea ninguna imagen con IA.</p>
+          <ul class="resumen" style="margin-top:12px">
+            <li><span>Tú pones</span><span>Tus videos y fotos (los subes dos pasos más adelante)</span></li>
+            <li><span>Nosotros ponemos</span><span>Voz, textos y subtítulos, música, cortes y orden</span></li>
+          </ul>
+          <p id="estSinIA" class="ayuda" style="margin-top:14px"></p>
+        </div>
+        <div id="cajaConIA">
         <h2>Estilo del video</h2>
         <div id="estiloElegido" class="elegido oculto"><span>Elegiste: <b id="estiloElegidoTxt"></b></span><button type="button" id="btnCambiarEstilo">Ver estilos</button></div>
         <label for="estilo">Estilo visual</label>
         <select id="estilo"></select>
         <div id="estiloDesc" class="estilo-desc"></div>
+        </div>
       </div>
 
       <div class="paso oculto">
@@ -567,8 +591,8 @@
       </div>
 
       <div class="paso oculto">
-        <h2>Referencias</h2>
-        <p class="ayuda">Opcional. Fotos o videos tuyos que ayuden a entender lo que quieres.</p>
+        <h2 id="refTit">Referencias</h2>
+        <p class="ayuda" id="refAyuda">Opcional. Fotos o videos tuyos que ayuden a entender lo que quieres.</p>
         <label for="archivos">Imágenes y videos <small>(fotos hasta 10 MB, videos hasta 25 MB)</small></label>
         <input id="archivos" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple>
         <ul id="listaArch" class="lista-arch"></ul>
@@ -584,7 +608,8 @@
         <h2>Revisa y envía</h2>
         <ul id="resumen" class="resumen"></ul>
         <p id="estimado" class="ayuda" style="margin-top:14px"></p>
-        <label class="check" style="margin-top:18px"><input id="derechos" type="checkbox"> Las imágenes, videos y audios que subo son míos o libres de derechos, y no muestran personas reales reconocibles.</label>
+        <label class="check" style="margin-top:18px"><input id="derechos" type="checkbox"> <span id="derechosTxt">Las imágenes, videos y audios que subo son míos o libres de derechos, y no muestran personas reales reconocibles.</span></label>
+        <label class="check oculto" id="cajaPermiso" style="margin-top:12px"><input id="permisoPers" type="checkbox"> <span>Acepto que José use los videos y fotos que subo para hacer este video, y declaro que tengo el permiso de todas las personas que aparecen en ellos (y de sus padres o tutores si son menores). He leído y acepto los <a href="#" id="lnkTermPed">términos de uso</a>.</span></label>
         <p class="ayuda">Tu pedido llega a un buzón. José lee un resumen y lo aprueba antes de empezar.</p>
       </div>
 
@@ -665,6 +690,8 @@
   var USUARIO_SRV = '<?= usuario ?>';
   var OPCIONES_LOCAL = /*OPCIONES_LOCAL*/null;
   var MUESTRAS_LOCAL = /*MUESTRAS_LOCAL*/null;
+  var CLIPS_LOCAL = /*CLIPS_LOCAL*/null;
+  var PORTADAS = ["portada-2.mp4", "portada-3.mp4", "portada-4.mp4"];      // portadas de más para el carrusel (la primera va incrustada)
   var VOCES_LOCAL = /*VOCES_LOCAL*/null;
   var API_URL = "https://script.google.com/macros/s/AKfycby9bcpwA4e2RvWzFwxp98lymm6QrPmIGP2rHMmMxR6hIJTAI56HAQBzmWe3ktQnPq1a-A/exec";      // solo en la versión alojada fuera de Google: dirección del servidor
   var LOCAL = !API_URL && !(window.google && google.script && google.script.run);
@@ -734,6 +761,7 @@
         if (d.usuario === 'demo') throw new Error('Ese usuario no está disponible. Elige otro.');
         return true;
       },
+      getClips: function (t, ids) { var r = {}; ids.slice(0, 2).forEach(function (id) { if (CLIPS_LOCAL && CLIPS_LOCAL[id]) r[id] = CLIPS_LOCAL[id]; }); return r; },
       getMuestras: function (t, ids) { var r = {}; ids.forEach(function (id) { if (MUESTRAS_LOCAL && MUESTRAS_LOCAL[id]) r[id] = MUESTRAS_LOCAL[id]; }); return r; },
       olvideClave: function (d) {
         if (!/^[a-z0-9]{3,20}$/.test(d.usuario || '')) throw new Error('Escribe tu usuario (letras minúsculas o números, sin espacios).');
@@ -751,6 +779,7 @@
         var c = simulado.cupo(); if (c.usados >= c.limite) throw new Error('Ya usaste tus pedidos de esta semana.');
         if (!d.idea && !d.tiene_nota) throw new Error('Escribe la idea o graba una nota de voz.');
         if (!d.declara_derechos) throw new Error('Marca la casilla de derechos de las referencias.');
+        if (String(d.estilo).indexOf('Sin IA') === 0 && d.permiso_personas !== true) throw new Error('Marca la casilla de permiso de las personas que aparecen.');
         var now = new Date(), id = 'P' + now.toISOString().replace(/\D/g, '').slice(0, 14) + Math.floor(Math.random() * 900 + 100);
         d.persona = 'demo'; d.creado = now.toISOString(); d.version = 1;
         pendientes[id] = { pedido: d, adjuntos: [] };
@@ -863,10 +892,10 @@
     actualizar(); refrescarCupo(); pintarEstilos('Todos'); pintarFormatos(); pintarPlantillas(); pintarEjemplos(); irPaso(0);
     var hi = document.querySelector('.hero img'); if (hi) { $('portadaImg').src = hi.src; ver($('portadaImg'), true); }
     var hv = document.querySelector('.hero video');
-    if (hv && !$('portadaVid')) { var pv = hv.cloneNode(true); pv.id = 'portadaVid'; pv.muted = true; $('portadaImg').parentNode.insertBefore(pv, $('portadaImg')); var pr = pv.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    if (hv && !$('portadaVid')) { var pv = hv.cloneNode(true); pv.id = 'portadaVid'; pv.className = ''; pv.muted = true; $('portadaImg').parentNode.insertBefore(pv, $('portadaImg')); var pr = pv.play(); if (pr && pr.catch) pr.catch(function () {}); carrusel(pv.parentNode); }
     cargarRecientes(); contarBorr();
   }
-  $('btnCrear').addEventListener('click', function () { irA('pNuevo'); irPaso(0); });
+  $('btnCrear').addEventListener('click', function () { irA('pNuevo'); ponerSinIA(false); irPaso(0); });
   $('lnkTodosPed').addEventListener('click', function (e) { e.preventDefault(); irA('pMios'); });
   function todosEstilos(si) { $('listaEstilos').classList.toggle('fila-est', !si); ver($('chips'), si); $('lnkTodosEst').textContent = si ? 'Ver menos' : 'Ver todos →'; }
   $('lnkTodosEst').addEventListener('click', function (e) { e.preventDefault(); todosEstilos($('listaEstilos').classList.contains('fila-est')); });
@@ -883,6 +912,7 @@
   }
   $('btnCambiarEstilo').addEventListener('click', function () { irA('pEstilos'); });
   $('btnHero').addEventListener('click', function () { $('vEntrar').scrollIntoView({ behavior: 'smooth', block: 'start' }); $('usuario').focus({ preventScroll: true }); });
+  $('lnkTermPed').addEventListener('click', function (e) { e.preventDefault(); $('lnkTerm').click(); });
   $('lnkTerm').addEventListener('click', function (e) {
     e.preventDefault(); document.querySelectorAll('nav button').forEach(function (x) { x.classList.remove('activo'); });
     document.querySelectorAll('.pest').forEach(function (p) { ver(p, p.id === 'pTerm'); }); scrollTo(0, 0);
@@ -924,10 +954,23 @@
       cont.appendChild(f);
     });
   }
+  /* video sin IA: solo material de la persona. El modo es el estilo SIN_IA, así viaja con el pedido y con los borradores. */
+  var SIN_IA = 'Sin IA (solo tu material)', estiloAntes = '';
+  function sinIA() { return $('estilo').value === SIN_IA; }
+  function ponerSinIA(si) {
+    if (si === sinIA()) return;
+    if (si) { estiloAntes = $('estilo').value; $('estilo').value = SIN_IA; if (!sinIA()) { alert('Esta opción todavía no está disponible.'); return; } }
+    else { $('estilo').value = estiloAntes; if (!$('estilo').value || sinIA()) $('estilo').selectedIndex = 0; }
+    actualizar(); tocarBorrador();
+  }
+  function nombrePaso(i) { return sinIA() && i === 3 ? 'Sin IA' : sinIA() && i === 5 ? 'Tu material' : PASOS[i]; }
+  function sinMaterial() { return sinIA() && !archivos.length && !$('enlaces').value.trim(); }
+  document.querySelectorAll('#modoIA button').forEach(function (b) { b.addEventListener('click', function () { ponerSinIA(b.dataset.m === 'sin'); }); });
+  $('btnSinIA').addEventListener('click', function () { irA('pNuevo'); ponerSinIA(true); irPaso(0); });
   function irPaso(n, dejarAviso) {
     paso = Math.max(0, Math.min(PASOS.length - 1, n));
     document.querySelectorAll('#pNuevo .paso').forEach(function (p, i) { ver(p, i === paso); });
-    $('pasoTxt').textContent = 'Paso ' + (paso + 1) + ' de ' + PASOS.length + ' · ' + PASOS[paso];
+    $('pasoTxt').textContent = 'Paso ' + (paso + 1) + ' de ' + PASOS.length + ' · ' + nombrePaso(paso);
     $('pasoBarra').style.width = Math.round(100 * (paso + 1) / PASOS.length) + '%';
     var fin = paso === PASOS.length - 1;
     $('btnAtras').style.visibility = paso ? 'visible' : 'hidden'; ver($('btnSig'), !fin); ver($('btnEnviar'), fin);
@@ -948,6 +991,7 @@
       if (!$('consienteVoz').checked) return 'Marca la casilla de permiso para usar tu voz.';
       if (vozPropia() !== 'guardada' && !voces.length) return 'Graba o sube tu voz.';
     }
+    if (paso === 5 && sinMaterial()) return 'Sube al menos un video o una foto tuya, o pega un enlace.';
     if (paso === 5 && $('enlaces').value.split('\n').some(function (x) { x = x.trim(); return x && x.indexOf('https://') !== 0; })) return 'Los enlaces deben empezar por https://';
     return '';
   }
@@ -992,25 +1036,28 @@
       pie.appendChild(q); t.appendChild(pie); c.appendChild(t);
     });
   }
-  // Estimación aproximada del tiempo de la GPU tras la aprobación (receta cascada A: ~2,5 min por plano de 4 s
+  // Estimación aproximada del tiempo de la GPU tras la aprobación (medido 2026-12-13: ~4,4 min por plano de 4 s con Fun Camera + SeedVR2
   // + arranque y montaje). Margen hacia arriba por repeticiones. Calibrar con los tiempos reales de producción.
-  function estimarTiempo(dur) {
+  function estimarTiempo(dur, sin) {
     var seg = { '15 s': 15, '30 s': 30, '60 s': 60, '90 s': 90, '3 min': 180, '5-10 min': 450 }[dur];
     if (!seg) return 'El tiempo aproximado te lo dirá José al ver tu pedido.';
-    var min = 5 + Math.ceil(seg / 4) * 2.5, bajo = min * 0.8, alto = min * 1.5;
+    // sin IA no hay imágenes que generar: voz (~6 min por minuto de audio, en CPU) + montaje. HIPÓTESIS, sin medir: calibrar con el primer pedido real.
+    var min = sin ? 8 + seg / 60 * 10 : 3 + Math.ceil(seg / 4) * 4.5, bajo = min * 0.9, alto = min * 1.5;
     function txt(m) { return m < 60 ? Math.round(m / 5) * 5 + ' min' : (Math.round(m / 30) / 2).toString().replace('.', ',') + ' h'; }
     var r = txt(Math.max(bajo, 10)), s2 = txt(alto);
+    if (sin) return '⏱ Tiempo aproximado: unos ' + (r === s2 ? r : r + ' a ' + s2) + ' de trabajo, después de que José lo apruebe. ' +
+      'Suele ser el tipo de video más rápido, porque no hay que crear imágenes. Es una estimación: si hay otros videos antes en la fila puede tardar más.';
     return '⏱ Tiempo aproximado de trabajo de la computadora: unos ' + (r === s2 ? r : r + ' a ' + s2) +
       ', después de que José lo apruebe. Es una estimación: si hay otros videos antes en la fila puede tardar más.';
   }
   function pintarResumen() {
-    $('estimado').textContent = estimarTiempo($('duracion').value);
+    $('estimado').textContent = estimarTiempo($('duracion').value, sinIA());
     var propio = $('paraQuien').value === 'Canal propio', u = $('resumen'); u.innerHTML = '';
     var idea = $('idea').value.trim();
     [['Canal', propio ? $('canalPropio').value.trim() : $('canalJose').value], ['Formato', formato + ' · ' + $('duracion').value], ['Tipo', $('tipo').value],
      ['Idea', (idea ? idea.slice(0, 90) + (idea.length > 90 ? '…' : '') : '') + (notas.length ? (idea ? ' + ' : '') + 'nota de voz' : '')],
-     ['Estilo', $('estilo').value], ['Voz', $('voz').value + ($('voz').value === 'Mi propia voz' && $('vozOtros').checked ? ' (con permiso para otros videos)' : '')], ['Música', $('musica').value], ['Subtítulos', $('subtitulos').value],
-     ['Archivos', (archivos.length + sonidos.length) ? archivos.length + ' de referencia, ' + sonidos.length + ' sonidos' : 'Ninguno']].forEach(function (x) {
+     ['Estilo', sinIA() ? 'Sin IA: solo tus videos y fotos' : $('estilo').value], ['Voz', $('voz').value + ($('voz').value === 'Mi propia voz' && $('vozOtros').checked ? ' (con permiso para otros videos)' : '')], ['Música', $('musica').value], ['Subtítulos', $('subtitulos').value],
+     ['Archivos', (archivos.length + sonidos.length) ? archivos.length + (sinIA() ? ' tuyos para el video, ' : ' de referencia, ') + sonidos.length + ' sonidos' : 'Ninguno']].forEach(function (x) {
       var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
       a.textContent = x[0]; b.textContent = x[1]; li.appendChild(a); li.appendChild(b); u.appendChild(li);
     });
@@ -1026,6 +1073,7 @@
     var pie = document.createElement('div'); pie.className = 'pie'; var b = document.createElement('b'); b.textContent = corto;
     var sm = document.createElement('small'); sm.textContent = e.descripcion; pie.appendChild(b); pie.appendChild(sm); t.appendChild(pie);
     t.appendChild(corazon('estilos', e.id, corto));
+    if (e.clip && obsClip) obsClip.observe(t);
     t.onclick = function () { elegirEstilo(e.nombre); }; return t;
   }
   function pintarEstilos(cat) {
@@ -1043,6 +1091,74 @@
     lista.filter(function (e) { return cat === 'Todos' || e.categoria === cat; }).sort(function (x, y) { return (y.muestra ? 1 : 0) - (x.muestra ? 1 : 0); }).forEach(function (e) { cont.appendChild(tarjetaEstilo(e)); });
     cargarMuestras();
   }
+  /* Clips de video de las tarjetas: se piden solo cuando la tarjeta se ve, de 2 en 2, y se pausan al salir de pantalla. */
+  var clips = {}, colaClips = [], pidiendoClip = false;
+  var pocoMov = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var obsClip = (!pocoMov && 'IntersectionObserver' in window) ? new IntersectionObserver(function (ents) {
+    ents.forEach(function (en) {
+      var t = en.target, id = t.dataset.id, v = t.querySelector('video');
+      t._vis = en.isIntersecting;
+      if (!en.isIntersecting) { if (v) v.pause(); return; }
+      if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); return; }
+      if (clips[id]) ponerClip(t);
+      else if (!(id in clips) && colaClips.indexOf(id) < 0) { colaClips.push(id); pedirClips(); }
+    });
+  }, { rootMargin: '120px' }) : null;
+  function ponerClip(t) {
+    var id = t.dataset.id; if (!clips[id] || t.querySelector('video')) return;
+    var v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', '');
+    v.addEventListener('playing', function () { v.className = 'ya'; });
+    v.src = clips[id];
+    var im = t.querySelector('img'); t.insertBefore(v, im ? im.nextSibling : t.firstChild);
+    if (t._vis !== false) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  }
+  function pedirClips() {
+    if (pidiendoClip || !colaClips.length || !token) return;
+    var ids = colaClips.splice(0, 2); pidiendoClip = true;
+    api('getClips', token, ids).then(function (r) {
+      ids.forEach(function (id) {
+        var d = r && r[id]; clips[id] = (typeof d === 'string' && d.indexOf('data:video/mp4;base64,') === 0) ? d : '';
+        if (clips[id]) document.querySelectorAll('.est[data-id="' + id + '"]').forEach(function (t) { if (t._vis) ponerClip(t); });
+      });
+      pidiendoClip = false; pedirClips();
+    }).catch(function () { pidiendoClip = false; });
+  }
+  function carrusel(cont) {
+    if (!cont || cont._car) return;
+    var base = cont.querySelector('video'); if (!base || !PORTADAS.length) return;
+    cont._car = true; base.classList.add('dia');
+    var vids = [base], n = PORTADAS.length + 1, idx = 0, reloj = null, pts = document.createElement('div'); pts.className = 'car-pts';
+    function marcar() { [].forEach.call(pts.children, function (b, i) { b.className = i === idx ? 'activo' : ''; }); }
+    function armar() { clearInterval(reloj); if (!pocoMov) reloj = setInterval(function () { if (!document.hidden && cont.offsetParent !== null) ir(idx + 1); }, 7000); }
+    function ir(k, manual) {
+      k = (k % n + n) % n; if (manual) armar(); if (k === idx) return;
+      var v = vids[k];
+      if (!v) {
+        v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.className = 'dia fuera';
+        v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('disablepictureinpicture', '');
+        v.src = PORTADAS[k - 1]; cont.insertBefore(v, base.nextSibling); vids[k] = v;
+      }
+      var ant = vids[idx]; idx = k; marcar();
+      var mostrar = function () { if (vids[idx] !== v) return; v.classList.remove('fuera'); vids.forEach(function (o) { if (o && o !== v) o.classList.add('fuera'); }); setTimeout(function () { if (vids[idx] !== ant) ant.pause(); }, 950); };
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      if (v.readyState >= 2) mostrar(); else v.addEventListener('loadeddata', mostrar, { once: true });
+    }
+    for (var i = 0; i < n; i++) (function (k) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Portada ' + (k + 1)); b.onclick = function (ev) { ev.stopPropagation(); ir(k, true); }; pts.appendChild(b); })(i);
+    [['izq', -1, '‹', 'Portada anterior'], ['der', 1, '›', 'Portada siguiente']].forEach(function (f) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'car-fl ' + f[0]; b.textContent = f[2]; b.setAttribute('aria-label', f[3]);
+      b.onclick = function (ev) { ev.stopPropagation(); ir(idx + f[1], true); }; cont.appendChild(b);
+    });
+    cont.appendChild(pts); marcar();
+    var x0 = null, y0 = 0;
+    cont.addEventListener('touchstart', function (ev) { x0 = ev.touches[0].clientX; y0 = ev.touches[0].clientY; }, { passive: true });
+    cont.addEventListener('touchend', function (ev) {
+      if (x0 === null) return; var dx = ev.changedTouches[0].clientX - x0, dy = ev.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) ir(idx + (dx < 0 ? 1 : -1), true);
+    }, { passive: true });
+    armar();
+  }
+  carrusel(document.querySelector('.hero'));
   function cargarMuestras() {
     if (pidiendo) return;
     var faltan = (opciones.ejemplos || []).concat(opciones.estilos.filter(function (e) { return e.muestra; })).filter(function (e) { return !(e.id in muestras); }).map(function (e) { return e.id; }).slice(0, 4);
@@ -1065,6 +1181,17 @@
     ver($('canalJose'), !propio); ver($('canalPropio'), propio);
     var e = opciones.estilos.filter(function (x) { return x.nombre === $('estilo').value; })[0];
     $('estiloDesc').textContent = e ? e.descripcion : '';
+    var sin = sinIA();
+    ver($('cajaSinIA'), sin); ver($('cajaConIA'), !sin); if (sin) ver($('estiloElegido'), false);
+    document.querySelectorAll('#modoIA button').forEach(function (b) { b.classList.toggle('activo', (b.dataset.m === 'sin') === sin); });
+    ver($('cajaPermiso'), sin);
+    $('derechosTxt').textContent = sin ? 'Los videos, fotos y audios que subo son míos o tengo derecho a usarlos.'
+      : 'Las imágenes, videos y audios que subo son míos o libres de derechos, y no muestran personas reales reconocibles.';
+    $('refTit').textContent = sin ? 'Tu material' : 'Referencias';
+    $('refAyuda').textContent = sin ? 'Sube aquí los videos y fotos que irán en tu video. Solo se usa lo que tú mandes: ninguna imagen hecha con IA. Para archivos grandes o muchos, pega un enlace.'
+      : 'Opcional. Fotos o videos tuyos que ayuden a entender lo que quieres.';
+    $('estSinIA').textContent = estimarTiempo($('duracion').value, true);
+    $('pasoTxt').textContent = 'Paso ' + (paso + 1) + ' de ' + PASOS.length + ' · ' + nombrePaso(paso);
     ver($('cajaVozDet'), $('voz').value === 'Describo la voz abajo');
     ver($('cajaMusDet'), $('musica').value.indexOf('describo') >= 0);
     ver($('cajaNarr'), $('narracion').checked);
@@ -1124,7 +1251,7 @@
     p.then(function (url) { if (sonando !== id) return; reproductor.src = url; return reproductor.play(); })
       .catch(function () { if (sonando === id) { sonando = ''; pintarVoces(); } });
   }
-  ['paraQuien', 'estilo', 'voz', 'musica', 'narracion'].forEach(function (id) { $(id).addEventListener('change', actualizar); });
+  ['paraQuien', 'estilo', 'voz', 'musica', 'narracion', 'duracion'].forEach(function (id) { $(id).addEventListener('change', actualizar); });
   function refrescarCupo() {
     api('cupo', token).then(function (c) {
       var quedan = Math.max(0, c.limite - c.usados);
@@ -1149,6 +1276,7 @@
       if (pe === 'pVoces') hueco.appendChild(caja); else if (caja.previousElementSibling !== hueco) hueco.parentNode.insertBefore(caja, hueco.nextSibling);
       if (pe === 'pEstilos') { todosEstilos(b.dataset.modo === 'estilos'); cargarRecientes(); }
       if (b.dataset.modo === 'estilos') { var y = $('secEstilos').getBoundingClientRect().top + pageYOffset - 96; scrollTo(0, Math.max(0, y)); } else scrollTo(0, 0);
+      if (b.dataset.modo === 'sinia') { ponerSinIA(true); irPaso(0); }
       if (pe === 'pMios') cargarPedidos();
       if (pe === 'pGaleria') cargarGaleria();
       if (pe === 'pVoces') pintarVoces();
@@ -1274,7 +1402,7 @@
       idea: $('idea').value.trim(),
       enlaces: $('enlaces').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
       fecha_deseada: $('fecha').value, urgente: $('urgente').checked,
-      declara_derechos: $('derechos').checked, tiene_nota: notas.length > 0,
+      declara_derechos: $('derechos').checked, permiso_personas: sinIA() && $('permisoPers').checked, tiene_nota: notas.length > 0,
       sonidos_detalle: $('sonDet').value.trim(),
       voz_propia: $('voz').value === 'Mi propia voz' ? vozPropia() : '', consiente_voz: $('consienteVoz').checked,
       voz_otros_videos: $('voz').value === 'Mi propia voz' && $('vozOtros').checked
@@ -1285,6 +1413,8 @@
       if (d.voz_propia !== 'guardada' && !voces.length) { aviso($('errPedido'), 'Graba o sube tu voz.'); return; }
     }
     if (propio && !d.canal) { aviso($('errPedido'), 'Escribe el nombre de tu canal.'); return; }
+    if (sinIA() && !d.permiso_personas) { aviso($('errPedido'), 'Marca la casilla de permiso de uso de tus videos y de las personas que aparecen.'); return; }
+    if (sinMaterial()) { aviso($('errPedido'), 'Sube al menos un video o una foto tuya, o pega un enlace.'); return; }
     if (d.enlaces.some(function (x) { return x.indexOf('https://') !== 0; })) { aviso($('errPedido'), 'Los enlaces deben empezar por https://'); return; }
     var envios = notas.map(function (n) { return [n, 'nota']; })
       .concat(sonidos.map(function (n) { return [n, 'sonido']; }))
@@ -1307,7 +1437,7 @@
       aviso($('okPedido'), 'Pedido ' + id + ' enviado. José lo revisará y verás el estado en «Mis pedidos».');
       clearTimeout(borrReloj); if (borrId) quitarBorrador(borrId); borrId = ''; borrSucio = false; $('borrTxt').textContent = '';
       ['idea', 'vozDet', 'narrTexto', 'musDet', 'enlaces', 'fecha', 'canalPropio', 'sonDet'].forEach(function (k) { $(k).value = ''; });
-      ['narracion', 'urgente', 'derechos', 'consienteVoz', 'vozOtros'].forEach(function (k) { $(k).checked = false; });
+      ['narracion', 'urgente', 'derechos', 'permisoPers', 'consienteVoz', 'vozOtros'].forEach(function (k) { $(k).checked = false; });
       notas.length = 0; sonidos.length = 0; voces.length = 0; archivos = []; formato = ''; pintarFormatos(); ver($('estiloElegido'), false); irPaso(0, true);
       pintarNotas(); pintarSon(); pintarVoz(); pintarArchivos(); actualizar(); refrescarCupo();
     }).catch(function (e) {
