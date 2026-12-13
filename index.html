@@ -572,6 +572,11 @@
         <label for="estilo">Estilo visual</label>
         <select id="estilo"></select>
         <div id="estiloDesc" class="estilo-desc"></div>
+        <div id="cajaPropio" class="oculto">
+          <label for="estiloPropio">Describe tu estilo</label>
+          <textarea id="estiloPropio" maxlength="300" rows="3" placeholder="Ej.: dibujos con tiza de colores sobre una pizarra negra, trazos que se mueven solos"></textarea>
+          <label class="check"><input type="checkbox" id="estiloGaleria"> Si a José le gusta cómo queda, puede añadir mi estilo a la galería de estilos con un trozo de mi video como muestra.</label>
+        </div>
         </div>
       </div>
 
@@ -834,6 +839,7 @@
         if (!d.idea && !d.tiene_nota) throw new Error('Escribe la idea o graba una nota de voz.');
         if (!d.declara_derechos) throw new Error('Marca la casilla de derechos de las referencias.');
         if (String(d.estilo).indexOf('Sin IA') === 0 && d.permiso_personas !== true) throw new Error('Marca la casilla de permiso de las personas que aparecen.');
+        if (d.estilo === 'Mi propio estilo' && String(d.estilo_propio || '').length < 10) throw new Error('Describe tu estilo (al menos 10 letras).');
         var now = new Date(), id = 'P' + now.toISOString().replace(/\D/g, '').slice(0, 14) + Math.floor(Math.random() * 900 + 100);
         d.persona = 'demo'; d.creado = now.toISOString(); d.version = 1;
         pendientes[id] = { pedido: d, adjuntos: [] };
@@ -980,7 +986,7 @@
   /* ---------- pedido por pasos ---------- */
   var PASOS = ['Canal', 'Formato', 'Idea', 'Estilo', 'Voz y sonido', 'Referencias', 'Enviar'], paso = 0, formato = '', sinCupo = false;
   /* borradores: el pedido a medias se guarda solo en este dispositivo (sin archivos ni audios) */
-  var B_TXT = ['paraQuien', 'canalJose', 'canalPropio', 'tipo', 'duracion', 'idea', 'estilo', 'voz', 'idioma', 'vozDet', 'narrTexto', 'musica', 'subtitulos', 'musDet', 'sonDet', 'enlaces', 'fecha'];
+  var B_TXT = ['paraQuien', 'canalJose', 'canalPropio', 'tipo', 'duracion', 'idea', 'estilo', 'estiloPropio', 'voz', 'idioma', 'vozDet', 'narrTexto', 'musica', 'subtitulos', 'musDet', 'sonDet', 'enlaces', 'fecha'];
   var B_CHK = ['narracion', 'urgente'], borrId = '', borrSucio = false, borrReloj = 0;
   function borradores() { var l = guardado('borr'); return Array.isArray(l) ? l : []; }
   function contarBorr() { var n = borradores().length; $('nBorr').textContent = n; ver($('nBorr'), n > 0); }
@@ -1045,6 +1051,7 @@
     if (paso === 1 && !formato) return 'Toca uno de los tres formatos.';
     if (paso === 2 && !$('idea').value.trim() && !notas.length) return 'Escribe la idea o graba una nota de voz.';
     if (paso === 2 && $('idea').value.indexOf('___') >= 0) return 'Cambia los ___ por tu tema.';
+    if (paso === 3 && !sinIA() && $('estilo').value === 'Mi propio estilo' && $('estiloPropio').value.trim().length < 10) return 'Describe tu estilo (al menos 10 letras).';
     if (paso === 4 && $('voz').value === 'Mi propia voz') {
       if (!vozPropia()) return 'Elige cómo usar tu voz.';
       if (!$('consienteVoz').checked) return 'Marca la casilla de permiso para usar tu voz.';
@@ -1115,7 +1122,7 @@
     var idea = $('idea').value.trim();
     [['Canal', propio ? $('canalPropio').value.trim() : $('canalJose').value], ['Formato', formato + ' · ' + $('duracion').value], ['Tipo', $('tipo').value],
      ['Idea', (idea ? idea.slice(0, 90) + (idea.length > 90 ? '…' : '') : '') + (notas.length ? (idea ? ' + ' : '') + 'nota de voz' : '')],
-     ['Estilo', sinIA() ? 'Sin IA: solo tus videos y fotos' : $('estilo').value], ['Voz', $('voz').value + ($('voz').value === 'Mi propia voz' && $('vozOtros').checked ? ' (con permiso para otros videos)' : '')], ['Música', $('musica').value], ['Subtítulos', $('subtitulos').value],
+     ['Estilo', sinIA() ? 'Sin IA: solo tus videos y fotos' : $('estilo').value === 'Mi propio estilo' ? 'Mi propio estilo: ' + $('estiloPropio').value.trim().slice(0, 80) : $('estilo').value], ['Voz', $('voz').value + ($('voz').value === 'Mi propia voz' && $('vozOtros').checked ? ' (con permiso para otros videos)' : '')], ['Música', $('musica').value], ['Subtítulos', $('subtitulos').value],
      ['Archivos', (archivos.length + sonidos.length) ? archivos.length + (sinIA() ? ' tuyos para el video, ' : ' de referencia, ') + sonidos.length + ' sonidos' : 'Ninguno']].forEach(function (x) {
       var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
       a.textContent = x[0]; b.textContent = x[1]; li.appendChild(a); li.appendChild(b); u.appendChild(li);
@@ -1147,6 +1154,9 @@
     var libre = document.createElement('button'); libre.type = 'button'; libre.className = 'est libre';
     var lb = document.createElement('b'); lb.textContent = 'Que decida José'; var ls = document.createElement('small'); ls.textContent = 'No sé cuál elegir: cuento mi idea y José escoge el estilo.';
     libre.appendChild(lb); libre.appendChild(ls); libre.onclick = function () { elegirEstilo('Que decida José'); }; cont.appendChild(libre);
+    var mio = document.createElement('button'); mio.type = 'button'; mio.className = 'est libre';
+    var mb = document.createElement('b'); mb.textContent = 'Mi propio estilo'; var ms = document.createElement('small'); ms.textContent = 'Describe el estilo que imaginas. Si queda bonito, puede entrar en esta galería.';
+    mio.appendChild(mb); mio.appendChild(ms); mio.onclick = function () { elegirEstilo('Mi propio estilo'); setTimeout(function () { $('estiloPropio').focus(); }, 300); }; cont.appendChild(mio);
     lista.filter(function (e) { return cat === 'Todos' || e.categoria === cat; }).sort(function (x, y) { return (y.muestra ? 1 : 0) - (x.muestra ? 1 : 0); }).forEach(function (e) { cont.appendChild(tarjetaEstilo(e)); });
     cargarMuestras();
   }
@@ -1242,6 +1252,7 @@
     $('estiloDesc').textContent = e ? e.descripcion : '';
     var sin = sinIA();
     ver($('cajaSinIA'), sin); ver($('cajaConIA'), !sin); if (sin) ver($('estiloElegido'), false);
+    ver($('cajaPropio'), !sin && $('estilo').value === 'Mi propio estilo');
     document.querySelectorAll('#modoIA button').forEach(function (b) { b.classList.toggle('activo', (b.dataset.m === 'sin') === sin); });
     ver($('cajaPermiso'), sin);
     $('derechosTxt').textContent = sin ? 'Los videos, fotos y audios que subo son míos o tengo derecho a usarlos.'
@@ -1477,6 +1488,7 @@
       para_quien: $('paraQuien').value,
       canal: propio ? $('canalPropio').value.trim() : $('canalJose').value,
       tipo: $('tipo').value, formato: formato, duracion: $('duracion').value, estilo: $('estilo').value,
+      estilo_propio: $('estilo').value === 'Mi propio estilo' ? $('estiloPropio').value.trim() : '', estilo_galeria: $('estilo').value === 'Mi propio estilo' && $('estiloGaleria').checked,
       voz: $('voz').value, voz_detalle: $('vozDet').value.trim(),
       narracion: $('narracion').checked, narracion_texto: $('narrTexto').value.trim(),
       musica: $('musica').value, musica_detalle: $('musDet').value.trim(),
