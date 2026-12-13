@@ -264,6 +264,42 @@
     body.pal-plata.toque-oro.dentro nav { background:transparent; border-right:1px solid rgba(255,215,106,.22); }
     body.pal-plata.toque-oro.dentro nav button.activo, body.pal-plata.toque-oro.dentro nav button.activo:hover:not(:disabled) { box-shadow:inset 2px 0 0 var(--oro), inset 0 0 0 1px var(--sup3); }
   }
+  /* menú por categorías, favoritos, borradores y pedir cambios */
+  nav .grupo, nav .cupo-caja { display:none; }
+  nav .largo { display:none; }
+  nav button { position:relative; }
+  nav .cuenta { position:absolute; top:4px; right:8px; min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--oro,#ffd76a); color:#141005; font:600 11px/18px inherit; font-style:normal; text-align:center; }
+  #hojaMas { position:fixed; left:50%; bottom:86px; transform:translateX(-50%); z-index:8; width:calc(100% - 24px); max-width:460px; padding:8px; border-radius:22px; background:var(--sup2); border:1px solid var(--orob,var(--borde)); box-shadow:0 18px 50px rgba(0,0,0,.7); }
+  #hojaMas button, #hojaMas button:hover:not(:disabled) { display:flex; align-items:center; gap:14px; width:100%; min-height:52px; padding:0 16px; border-radius:16px; background:transparent; color:var(--txt); font-size:16px; text-align:left; }
+  #hojaMas button svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  #hojaMas .pie-cupo { padding:8px 16px 6px; color:var(--suave); font-size:14px; border-top:1px solid var(--borde); margin-top:4px; }
+  .cor, .cor:hover:not(:disabled) { flex:none; width:38px; height:38px; min-height:0; padding:0; border-radius:50%; background:rgba(0,0,0,.55); color:#fff; font-size:18px; line-height:38px; text-align:center; cursor:pointer; border:1px solid rgba(255,255,255,.18); }
+  .cor.si { color:var(--oro,#ffd76a); border-color:var(--orob,rgba(255,215,106,.55)); }
+  .est .cor { position:absolute; top:7px; right:7px; z-index:2; width:34px; height:34px; line-height:32px; font-size:16px; }
+  .fila-est .est .cor { display:none; }
+  .vz .cor { background:var(--sup2); }
+  .borr { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:14px; border-radius:16px; background:var(--hondo); margin-bottom:10px; }
+  .borr .t { flex:1 1 200px; min-width:0; } .borr .t b { display:block; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .borr .t small { color:var(--suave); }
+  .borr button, .borr button:hover:not(:disabled) { flex:none; width:auto; min-height:40px; padding:4px 18px; font-size:15px; }
+  #favEstilos { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; } #favEstilos .est { width:auto; max-width:none; min-width:0; }
+  .obra .cambios textarea { min-height:90px; margin-top:10px; } .obra .cambios .dos { display:flex; gap:8px; } .obra .cambios .dos button { flex:1; }
+  .vacio { color:var(--suave); padding:6px 0 2px; }
+  @media (min-width:1000px) {
+    #btnMas, #hojaMas { display:none !important; }
+    nav .largo { display:inline; }
+    body.dentro nav { overflow-y:auto; gap:3px; }
+    body.dentro nav button[data-pest], body.dentro nav button[data-pest]:hover:not(:disabled) { min-height:46px; font-size:16px; }
+    body.dentro nav .grupo, body.dentro nav .grupo:hover:not(:disabled) { display:flex; flex:none; flex-direction:row; justify-content:space-between; align-items:center; min-height:34px; margin-top:10px; padding:0 18px; background:transparent; color:var(--suave); font-size:12px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; border-radius:10px; box-shadow:none; }
+    body.dentro nav .grupo:first-child { margin-top:0; }
+    body.dentro nav .grupo::after { content:""; width:7px; height:7px; border-right:1.6px solid currentColor; border-bottom:1.6px solid currentColor; transform:rotate(45deg); transition:transform .15s; margin-bottom:3px; }
+    body.dentro nav .grupo.cerrado::after { transform:rotate(-45deg); margin-bottom:0; }
+    body.dentro nav button.plegado { display:none; }
+    body.dentro nav .cuenta { position:static; margin-left:auto; }
+    body.dentro nav .cupo-caja { display:block; flex:none; margin-top:auto; padding:14px 16px; border-radius:16px; background:var(--sup); border:1px solid var(--orob,var(--borde)); }
+    nav .cupo-caja .l { display:flex; justify-content:space-between; align-items:baseline; font-size:15px; } nav .cupo-caja .l b { font-weight:600; } nav .cupo-caja .l span { font-weight:600; }
+    nav .cupo-caja .barra { margin:10px 0 8px; } nav .cupo-caja small { color:var(--suave); font-size:13px; }
+  }
+  @media (max-width:999px) { nav .extra { display:none !important; } nav button { white-space:nowrap; font-size:11.5px; } }
   @media (max-width:560px) { .quien span:last-child { display:none; } }
   @media (min-width:700px) {
     .portada { min-height:330px; align-items:center; }
@@ -387,12 +423,22 @@
 
   <!-- App -->
   <section id="vApp" class="oculto">
-    <nav>
-      <button type="button" data-pest="pEstilos" class="activo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Explorar</button>
-      <button type="button" data-pest="pNuevo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Crear</button>
-      <button type="button" data-pest="pMios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Mis pedidos</button>
-      <button type="button" data-pest="pGaleria"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Galería</button>
+    <nav id="menu">
+      <button type="button" class="grupo">General</button>
+      <button type="button" data-pest="pEstilos" class="activo base"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+      <button type="button" data-pest="pNuevo" class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Crear<span class="largo"> video</span></span></button>
+      <button type="button" class="grupo">Recursos</button>
+      <button type="button" data-pest="pEstilos" data-modo="estilos" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/></svg>Estilos visuales</button>
+      <button type="button" data-pest="pVoces" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>Voces</button>
+      <button type="button" class="grupo">Mi espacio</button>
+      <button type="button" data-pest="pMios" class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Mis pedidos</button>
+      <button type="button" data-pest="pGaleria" class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></svg>Galería</button>
+      <button type="button" data-pest="pFav" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Favoritos</button>
+      <button type="button" data-pest="pBorr" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5"/></svg>Borradores<i id="nBorr" class="cuenta oculto"></i></button>
+      <button type="button" id="btnMas" class="mas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>Más</button>
+      <div class="cupo-caja"><div class="l"><b>Pedidos disponibles</b><span id="cupoNum"></span></div><div class="barra"><div id="cupoBarra"></div></div><small>Límite semanal</small></div>
     </nav>
+    <div id="hojaMas" class="oculto"></div>
 
     <div id="pEstilos" class="pest">
       <div class="portada">
@@ -404,7 +450,7 @@
           <div class="portada-bot"><button id="btnCrear" class="principal" type="button">▶&nbsp; Crear nuevo video</button><span class="cupo" id="cupo"></span></div>
         </div>
       </div>
-      <div class="sec-cab"><h3>Estilos visuales</h3><a href="#" id="lnkTodosEst">Ver todos →</a></div>
+      <div class="sec-cab" id="secEstilos"><h3>Estilos visuales</h3><a href="#" id="lnkTodosEst">Ver todos →</a></div>
       <p class="ayuda" style="margin:-4px 0 10px">Toca un estilo y empieza tu pedido con ese estilo ya puesto.</p>
       <div id="chips" class="chips oculto"></div>
       <div id="listaEstilos" class="estilos fila-est"></div>
@@ -470,6 +516,7 @@
           <div><label for="voz">Voz</label><select id="voz"></select></div>
           <div><label for="idioma">Idioma</label><select id="idioma"></select></div>
         </div>
+        <span id="huecoVocesPaso"></span>
         <div id="cajaVocesEst" class="oculto">
           <label>Voces del estudio <small>(toca ▶ para escuchar)</small></label>
           <div id="chipsVoz" class="chips"></div>
@@ -540,6 +587,7 @@
       <div id="okPedido" class="aviso ok oculto"></div>
       <div id="progreso" class="oculto"><div class="ayuda" id="progTxt"></div><div class="barra"><div id="progBarra"></div></div></div>
       <div class="paso-nav">
+        <span id="borrTxt" class="ayuda" style="flex:1 0 100%;margin:0 0 4px;min-height:18px"></span>
         <button id="btnAtras" type="button">Atrás</button>
         <button id="btnSig" class="principal" type="button">Siguiente</button>
         <button id="btnEnviar" class="principal oculto" type="button">Enviar pedido</button>
@@ -556,6 +604,25 @@
       <h2 style="margin-top:0">Galería</h2>
       <p class="ayuda">Tus videos terminados, solo para ver. Para descargar uno, pide permiso a José.</p>
       <div id="listaGaleria" class="galeria"></div>
+    </div>
+
+    <div id="pVoces" class="tarjeta pest oculto">
+      <h2 style="margin-top:0">Biblioteca de voces</h2>
+      <p class="ayuda">Toca ▶ para escuchar. La voz que elijas queda puesta en tu próximo pedido; con ♥ la guardas en Favoritos.</p>
+      <div id="huecoVocesLib"></div>
+    </div>
+
+    <div id="pFav" class="tarjeta pest oculto">
+      <h2 style="margin-top:0">Favoritos</h2>
+      <p class="ayuda">Tus estilos y voces preferidos. Se guardan solo en este teléfono o computadora.</p>
+      <h3>Estilos</h3><div id="favEstilos" class="estilos"></div>
+      <h3 style="margin-top:22px">Voces</h3><div id="favVoces" class="voces"></div>
+    </div>
+
+    <div id="pBorr" class="tarjeta pest oculto">
+      <h2 style="margin-top:0">Borradores</h2>
+      <p class="ayuda">Pedidos que empezaste y no enviaste. Se guardan solos, solo en este teléfono o computadora. Las fotos, videos y audios no se guardan: hay que volver a añadirlos.</p>
+      <div id="listaBorr"></div>
     </div>
 
     <div id="pTerm" class="tarjeta pest oculto"></div>
@@ -600,6 +667,29 @@
   var $ = function (id) { return document.getElementById(id); };
   function ver(el, si) { el.classList.toggle('oculto', !si); }
   function aviso(el, txt) { el.textContent = txt || ''; ver(el, !!txt); }
+
+  /* guardado en este dispositivo (favoritos y borradores); si el navegador no deja, sigue sin guardar */
+  var quienId = '';
+  var memoria = {};
+  function guardado(k, v) {
+    var kk = 'js_' + k + '_' + quienId;
+    if (v === undefined) { try { var x = localStorage.getItem(kk); if (x) return JSON.parse(x); } catch (e) {} return kk in memoria ? JSON.parse(memoria[kk]) : null; }
+    memoria[kk] = JSON.stringify(v); try { localStorage.setItem(kk, memoria[kk]); } catch (e) {}
+    return v;
+  }
+  var fav = { estilos: [], voces: [] };
+  function esFav(tipo, id) { return fav[tipo].indexOf(id) >= 0; }
+  function corazon(tipo, id, nombre) {
+    var b = document.createElement('span'); b.setAttribute('role', 'button'); b.tabIndex = 0;
+    function pinta() { var si = esFav(tipo, id); b.className = 'cor' + (si ? ' si' : ''); b.textContent = si ? '♥' : '♡'; b.setAttribute('aria-label', (si ? 'Quitar de favoritos: ' : 'Guardar en favoritos: ') + nombre); b.setAttribute('aria-pressed', si ? 'true' : 'false'); }
+    function cambia(ev) {
+      ev.stopPropagation(); ev.preventDefault();
+      var i = fav[tipo].indexOf(id); if (i >= 0) fav[tipo].splice(i, 1); else fav[tipo].push(id);
+      guardado('fav', fav); pinta(); if (!$('pFav').classList.contains('oculto')) pintarFav();
+    }
+    b.addEventListener('click', cambia); b.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') cambia(ev); });
+    pinta(); return b;
+  }
 
   /* ---------- API: servidor real o simulación local ---------- */
   function api(fn) {
@@ -674,12 +764,13 @@
       },
       misPedidos: function () {
         var demo = { id: 'P20261213000000099', estado: 'listo', creado: new Date().toISOString(), titulo: 'Ejemplo de galería',
-          vista: 'about:blank', descarga_estado: LS.getItem('pp_desc') || '' };
+          vista: 'about:blank', descarga_estado: LS.getItem('pp_desc') || '', cambios_estado: LS.getItem('pp_cam') || '' };
         var em = ((OPCIONES_LOCAL || {}).estilos || []).filter(function (e) { return e.muestra; }), ayer = new Date(Date.now() - 864e5).toISOString();
         var demo2 = { id: 'P20261213000000098', estado: 'produccion', creado: new Date().toISOString(), resumen: 'Un zorro que aprende a pescar en el río', estilo: em[1] && em[1].nombre, duracion: '30 s' };
         demo.creado = ayer; demo.titulo = 'Cascada al amanecer'; demo.estilo = em[4] && em[4].nombre; demo.duracion = '15 s';
         return { pedidos: [demo2, demo].concat(pedidos.slice().reverse()) };
       },
+      pedirCambios: function (t, id, txt) { if (String(txt || '').trim().length < 10) throw new Error('Explica qué quieres cambiar (al menos una frase).'); LS.setItem('pp_cam', 'pedidos'); return true; },
       pedirDescarga: function (t, id) { if (LS.getItem('pp_desc')) throw new Error('Ya pediste la descarga de este video.'); LS.setItem('pp_desc', 'solicitada'); return true; }
     };
   })();
@@ -695,7 +786,8 @@
     aviso($('errEntrar'), ''); $('btnEntrar').disabled = true;
     api('login', $('usuario').value.trim().toLowerCase(), $('clave').value.trim())
       .then(function (r) {
-        token = r.token; $('clave').value = '';
+        token = r.token; $('clave').value = ''; quienId = $('usuario').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+        var fg = guardado('fav'); if (fg && Array.isArray(fg.estilos) && Array.isArray(fg.voces)) fav = fg;
         return api('getOpciones', token).then(function (o) { opciones = o; return r; });
       })
       .then(function (r) {
@@ -765,20 +857,18 @@
     $('estilo').value = 'Que decida José'; $('voz').value = 'Que decida José'; $('musica').value = 'Que decida José';
     actualizar(); refrescarCupo(); pintarEstilos('Todos'); pintarFormatos(); pintarPlantillas(); pintarEjemplos(); irPaso(0);
     var hi = document.querySelector('.hero img'); if (hi) { $('portadaImg').src = hi.src; ver($('portadaImg'), true); }
-    cargarRecientes();
+    cargarRecientes(); contarBorr();
   }
   $('btnCrear').addEventListener('click', function () { irA('pNuevo'); irPaso(0); });
   $('lnkTodosPed').addEventListener('click', function (e) { e.preventDefault(); irA('pMios'); });
-  $('lnkTodosEst').addEventListener('click', function (e) {
-    e.preventDefault(); var fila = $('listaEstilos').classList.toggle('fila-est');
-    ver($('chips'), !fila); this.textContent = fila ? 'Ver todos →' : 'Ver menos';
-  });
+  function todosEstilos(si) { $('listaEstilos').classList.toggle('fila-est', !si); ver($('chips'), si); $('lnkTodosEst').textContent = si ? 'Ver menos' : 'Ver todos →'; }
+  $('lnkTodosEst').addEventListener('click', function (e) { e.preventDefault(); todosEstilos($('listaEstilos').classList.contains('fila-est')); });
   function tono(t) { var h = 0; t = String(t); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360; return h; }
   function degradado(t) { var h = tono(t); return 'linear-gradient(135deg, hsl(' + h + ' 34% 30%), hsl(' + ((h + 48) % 360) + ' 40% 13%))'; }
 
   /* ---------- galería de estilos: tarjetas con muestra animada; tocar una abre el pedido con ese estilo ---------- */
   var muestras = {}, pidiendo = false;
-  function irA(pest) { var b = document.querySelector('nav button[data-pest="' + pest + '"]'); if (b) b.click(); }
+  function irA(pest) { var b = document.querySelector('nav button[data-pest="' + pest + '"]:not([data-modo])'); if (b) b.click(); }
   function elegirEstilo(nombre) {
     $('estilo').value = nombre; actualizar();
     $('estiloElegidoTxt').textContent = nombre; ver($('estiloElegido'), true);
@@ -793,6 +883,40 @@
 
   /* ---------- pedido por pasos ---------- */
   var PASOS = ['Canal', 'Formato', 'Idea', 'Estilo', 'Voz y sonido', 'Referencias', 'Enviar'], paso = 0, formato = '', sinCupo = false;
+  /* borradores: el pedido a medias se guarda solo en este dispositivo (sin archivos ni audios) */
+  var B_TXT = ['paraQuien', 'canalJose', 'canalPropio', 'tipo', 'duracion', 'idea', 'estilo', 'voz', 'idioma', 'vozDet', 'narrTexto', 'musica', 'subtitulos', 'musDet', 'sonDet', 'enlaces', 'fecha'];
+  var B_CHK = ['narracion', 'urgente'], borrId = '', borrSucio = false, borrReloj = 0;
+  function borradores() { var l = guardado('borr'); return Array.isArray(l) ? l : []; }
+  function contarBorr() { var n = borradores().length; $('nBorr').textContent = n; ver($('nBorr'), n > 0); }
+  function guardarBorrador() {
+    clearTimeout(borrReloj); if (!borrSucio) return;
+    var b = { id: borrId || (borrId = 'b' + Date.now()), fecha: new Date().toISOString(), paso: paso, formato: formato, t: {}, c: {} };
+    B_TXT.forEach(function (k) { b.t[k] = String($(k).value || '').slice(0, 4000); }); B_CHK.forEach(function (k) { b.c[k] = $(k).checked; });
+    if (!b.t.idea.trim() && !b.t.narrTexto.trim() && !b.formato) return;          // nada que valga la pena guardar todavía
+    var l = borradores().filter(function (x) { return x.id !== b.id; }); l.unshift(b); guardado('borr', l.slice(0, 8));
+    $('borrTxt').textContent = 'Borrador guardado en este dispositivo.'; contarBorr();
+  }
+  function tocarBorrador() { borrSucio = true; clearTimeout(borrReloj); borrReloj = setTimeout(guardarBorrador, 900); }
+  $('pNuevo').addEventListener('input', tocarBorrador); $('pNuevo').addEventListener('change', tocarBorrador);
+  function quitarBorrador(id) { guardado('borr', borradores().filter(function (x) { return x.id !== id; })); if (id === borrId) { borrId = ''; borrSucio = false; $('borrTxt').textContent = ''; } contarBorr(); }
+  function abrirBorrador(b) {
+    B_TXT.forEach(function (k) { if (b.t && typeof b.t[k] === 'string') { $(k).value = b.t[k]; if ($(k).tagName === 'SELECT' && $(k).value !== b.t[k]) $(k).selectedIndex = 0; } });
+    B_CHK.forEach(function (k) { $(k).checked = !!(b.c && b.c[k]); });
+    formato = typeof b.formato === 'string' ? b.formato : ''; borrId = b.id; borrSucio = true;
+    pintarFormatos(); actualizar(); irA('pNuevo'); irPaso(Math.min(+b.paso || 0, PASOS.length - 2));
+    $('borrTxt').textContent = 'Continuando tu borrador. Las fotos y audios hay que añadirlos otra vez.';
+  }
+  function pintarBorradores() {
+    var cont = $('listaBorr'), l = borradores(); cont.innerHTML = '';
+    if (!l.length) { cont.appendChild(el('p', 'vacio', 'No tienes borradores. Cuando empieces un pedido y no lo envíes, aparecerá aquí.')); return; }
+    l.forEach(function (b) {
+      var f = el('div', 'borr'), t = el('div', 't'); t.appendChild(el('b', '', (b.t && b.t.idea && b.t.idea.trim()) || 'Pedido sin idea escrita'));
+      t.appendChild(el('small', '', cuando(b.fecha) + ' · Paso ' + ((+b.paso || 0) + 1) + ' de ' + PASOS.length + (b.formato ? ' · ' + b.formato : ''))); f.appendChild(t);
+      var a = el('button', 'principal', 'Continuar'); a.type = 'button'; a.onclick = function () { abrirBorrador(b); }; f.appendChild(a);
+      var q = el('button', '', 'Borrar'); q.type = 'button'; q.onclick = function () { if (confirm('¿Borrar este borrador?')) { quitarBorrador(b.id); pintarBorradores(); } }; f.appendChild(q);
+      cont.appendChild(f);
+    });
+  }
   function irPaso(n, dejarAviso) {
     paso = Math.max(0, Math.min(PASOS.length - 1, n));
     document.querySelectorAll('#pNuevo .paso').forEach(function (p, i) { ver(p, i === paso); });
@@ -803,6 +927,7 @@
     $('btnEnviar').disabled = sinCupo;
     aviso($('errPedido'), sinCupo && fin ? 'Ya usaste tus pedidos de esta semana.' : ''); if (!dejarAviso) aviso($('okPedido'), '');
     if (fin) pintarResumen();
+    if (borrSucio) guardarBorrador();
     if (!$('pNuevo').classList.contains('oculto')) scrollTo(0, 0);
   }
   function faltaEnPaso() {
@@ -873,6 +998,17 @@
   }
 
   $('estilo').addEventListener('change', function () { $('estiloElegidoTxt').textContent = this.value; });
+  function tarjetaEstilo(e) {
+    var corto = e.nombre.replace(/^[A-Z] · /, ''), t = document.createElement('button'); t.type = 'button'; t.className = 'est'; t.dataset.id = e.id;
+    var ph = document.createElement('div'); ph.className = 'ph'; var i = document.createElement('i'); i.textContent = corto.charAt(0);
+    var pt = document.createElement('span'); pt.textContent = e.muestra ? 'Cargando muestra…' : 'Muestra en preparación'; ph.appendChild(i); ph.appendChild(pt); ph.style.background = degradado(e.id); t.appendChild(ph);
+    if (e.muestra) { var im = document.createElement('img'); im.alt = 'Muestra del estilo ' + corto; t.appendChild(im); if (muestras[e.id]) { im.src = muestras[e.id]; im.className = 'ya'; } }
+    var et = document.createElement('span'); et.className = 'eti'; et.textContent = e.categoria; t.appendChild(et);
+    var pie = document.createElement('div'); pie.className = 'pie'; var b = document.createElement('b'); b.textContent = corto;
+    var sm = document.createElement('small'); sm.textContent = e.descripcion; pie.appendChild(b); pie.appendChild(sm); t.appendChild(pie);
+    t.appendChild(corazon('estilos', e.id, corto));
+    t.onclick = function () { elegirEstilo(e.nombre); }; return t;
+  }
   function pintarEstilos(cat) {
     var lista = opciones.estilos.filter(function (e) { return e.categoria; }), cats = ['Todos'];
     lista.forEach(function (e) { if (cats.indexOf(e.categoria) < 0) cats.push(e.categoria); });
@@ -885,16 +1021,7 @@
     var libre = document.createElement('button'); libre.type = 'button'; libre.className = 'est libre';
     var lb = document.createElement('b'); lb.textContent = 'Que decida José'; var ls = document.createElement('small'); ls.textContent = 'No sé cuál elegir: cuento mi idea y José escoge el estilo.';
     libre.appendChild(lb); libre.appendChild(ls); libre.onclick = function () { elegirEstilo('Que decida José'); }; cont.appendChild(libre);
-    lista.filter(function (e) { return cat === 'Todos' || e.categoria === cat; }).sort(function (x, y) { return (y.muestra ? 1 : 0) - (x.muestra ? 1 : 0); }).forEach(function (e) {
-      var corto = e.nombre.replace(/^[A-Z] · /, ''), t = document.createElement('button'); t.type = 'button'; t.className = 'est'; t.dataset.id = e.id;
-      var ph = document.createElement('div'); ph.className = 'ph'; var i = document.createElement('i'); i.textContent = corto.charAt(0);
-      var pt = document.createElement('span'); pt.textContent = e.muestra ? 'Cargando muestra…' : 'Muestra en preparación'; ph.appendChild(i); ph.appendChild(pt); ph.style.background = degradado(e.id); t.appendChild(ph);
-      if (e.muestra) { var im = document.createElement('img'); im.alt = 'Muestra del estilo ' + corto; t.appendChild(im); if (muestras[e.id]) { im.src = muestras[e.id]; im.className = 'ya'; } }
-      var et = document.createElement('span'); et.className = 'eti'; et.textContent = e.categoria; t.appendChild(et);
-      var pie = document.createElement('div'); pie.className = 'pie'; var b = document.createElement('b'); b.textContent = corto;
-      var sm = document.createElement('small'); sm.textContent = e.descripcion; pie.appendChild(b); pie.appendChild(sm); t.appendChild(pie);
-      t.onclick = function () { elegirEstilo(e.nombre); }; cont.appendChild(t);
-    });
+    lista.filter(function (e) { return cat === 'Todos' || e.categoria === cat; }).sort(function (x, y) { return (y.muestra ? 1 : 0) - (x.muestra ? 1 : 0); }).forEach(function (e) { cont.appendChild(tarjetaEstilo(e)); });
     cargarMuestras();
   }
   function cargarMuestras() {
@@ -906,9 +1033,10 @@
       faltan.forEach(function (id) {
         var d = r && r[id]; muestras[id] = (typeof d === 'string' && d.indexOf('data:image/webp;base64,') === 0) ? d : '';
         if (muestras[id]) document.querySelectorAll('.mini[data-est="' + id + '"]').forEach(function (mi) { if (!mi.querySelector('img')) { var x = document.createElement('img'); x.alt = ''; x.src = muestras[id]; mi.appendChild(x); } });
-        var t = document.querySelector('[data-id="' + id + '"]'); if (!t) return;
-        var im = t.querySelector('img');
-        if (muestras[id] && im) { im.src = muestras[id]; im.className = 'ya'; } else { t.querySelector('.ph span').textContent = 'Muestra en preparación'; }
+        document.querySelectorAll('.est[data-id="' + id + '"]').forEach(function (t) {
+          var im = t.querySelector('img');
+          if (muestras[id] && im) { im.src = muestras[id]; im.className = 'ya'; } else { t.querySelector('.ph span').textContent = 'Muestra en preparación'; }
+        });
       });
       pidiendo = false; cargarMuestras();
     }).catch(function () { pidiendo = false; });
@@ -943,16 +1071,27 @@
       var b = document.createElement('button'); b.type = 'button'; b.textContent = (g || 'Otras') + ' (' + lista.filter(function (v) { return (v.grupo || '') === g; }).length + ')';
       if (g === grupoVoz) b.className = 'activo'; b.onclick = function () { grupoVoz = g; pintarVoces(); }; ch.appendChild(b);
     });
-    lista.filter(function (v) { return (v.grupo || '') === grupoVoz; }).forEach(function (v) {
-      var puesta = $('voz').value === v.nombre, f = document.createElement('div'); f.className = 'vz' + (puesta ? ' activo' : '');
-      var o = document.createElement('button'); o.type = 'button'; o.className = 'oir'; o.textContent = sonando === v.id ? '■' : '▶';
-      o.setAttribute('aria-label', (sonando === v.id ? 'Parar ' : 'Escuchar ') + v.nombre); o.onclick = function () { oirVoz(v.id); };
-      var t = document.createElement('div'); t.className = 'txt'; var b = document.createElement('b'); b.textContent = v.nombre;
-      var s = document.createElement('small'); s.textContent = v.descripcion; t.appendChild(b); t.appendChild(s);
-      var u = document.createElement('button'); u.type = 'button'; u.className = 'usar'; u.textContent = puesta ? 'Elegida' : 'Elegir';
-      u.onclick = function () { $('voz').value = v.nombre; actualizar(); };
-      f.appendChild(o); f.appendChild(t); f.appendChild(u); c.appendChild(f);
-    });
+    lista.filter(function (v) { return (v.grupo || '') === grupoVoz; }).forEach(function (v) { c.appendChild(filaVoz(v)); });
+    if (!$('pFav').classList.contains('oculto')) pintarFav();
+  }
+  function filaVoz(v) {
+    var puesta = $('voz').value === v.nombre, f = document.createElement('div'); f.className = 'vz' + (puesta ? ' activo' : '');
+    var o = document.createElement('button'); o.type = 'button'; o.className = 'oir'; o.textContent = sonando === v.id ? '■' : '▶';
+    o.setAttribute('aria-label', (sonando === v.id ? 'Parar ' : 'Escuchar ') + v.nombre); o.onclick = function () { oirVoz(v.id); };
+    var t = document.createElement('div'); t.className = 'txt'; var b = document.createElement('b'); b.textContent = v.nombre;
+    var s = document.createElement('small'); s.textContent = v.descripcion; t.appendChild(b); t.appendChild(s);
+    var u = document.createElement('button'); u.type = 'button'; u.className = 'usar'; u.textContent = puesta ? 'Elegida' : 'Elegir';
+    u.onclick = function () { $('voz').value = v.nombre; actualizar(); };
+    f.appendChild(o); f.appendChild(t); f.appendChild(corazon('voces', v.id, v.nombre)); f.appendChild(u); return f;
+  }
+  function pintarFav() {
+    var ce = $('favEstilos'), cv = $('favVoces'); ce.innerHTML = ''; cv.innerHTML = '';
+    var le = opciones.estilos.filter(function (e) { return e.categoria && esFav('estilos', e.id); }), lv = (opciones.voces_estudio || []).filter(function (v) { return esFav('voces', v.id); });
+    le.forEach(function (e) { ce.appendChild(tarjetaEstilo(e)); });
+    lv.forEach(function (v) { cv.appendChild(filaVoz(v)); });
+    if (!le.length) ce.appendChild(el('p', 'vacio', 'Aún no tienes estilos favoritos. Toca ♡ en un estilo (en «Estilos visuales») para guardarlo aquí.'));
+    if (!lv.length) cv.appendChild(el('p', 'vacio', 'Aún no tienes voces favoritas. Toca ♡ en una voz (en «Voces») para guardarla aquí.'));
+    cargarMuestras();
   }
   function oirVoz(id) {
     reproductor.pause();
@@ -969,6 +1108,9 @@
   ['paraQuien', 'estilo', 'voz', 'musica', 'narracion'].forEach(function (id) { $(id).addEventListener('change', actualizar); });
   function refrescarCupo() {
     api('cupo', token).then(function (c) {
+      var quedan = Math.max(0, c.limite - c.usados);
+      $('cupoNum').textContent = quedan + '/' + c.limite; $('cupoBarra').style.width = (c.limite ? Math.round(100 * quedan / c.limite) : 0) + '%';
+      $('cupoMas').textContent = 'Pedidos disponibles esta semana: ' + quedan + ' de ' + c.limite;
       $('cupo').textContent = 'Te quedan ' + Math.max(0, c.limite - c.usados) + ' de ' + c.limite + ' pedidos esta semana';
       $('cupoPaso').textContent = 'Te quedan ' + Math.max(0, c.limite - c.usados) + ' de ' + c.limite; sinCupo = c.usados >= c.limite;
       $('btnEnviar').disabled = c.usados >= c.limite;
@@ -976,16 +1118,42 @@
   }
 
   /* pestañas */
-  document.querySelectorAll('nav button').forEach(function (b) {
+  document.querySelectorAll('nav button[data-pest]').forEach(function (b) {
     b.addEventListener('click', function () {
-      document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('activo', x === b); });
+      var base = b.classList.contains('base');
+      document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('activo', x === b || (!base && x.id === 'btnMas')); });
       document.querySelectorAll('.pest').forEach(function (p) { ver(p, p.id === b.dataset.pest); });
-      scrollTo(0, 0);
-      if (b.dataset.pest === 'pMios') cargarPedidos();
-      if (b.dataset.pest === 'pEstilos') cargarRecientes();
-      if (b.dataset.pest === 'pGaleria') cargarGaleria();
+      ver($('hojaMas'), false);
+      var pe = b.dataset.pest;
+      // la lista de voces es una sola: se muestra en la biblioteca o dentro del pedido, según dónde estés
+      var caja = $('cajaVocesEst'), hueco = pe === 'pVoces' ? $('huecoVocesLib') : $('huecoVocesPaso');
+      if (pe === 'pVoces') hueco.appendChild(caja); else if (caja.previousElementSibling !== hueco) hueco.parentNode.insertBefore(caja, hueco.nextSibling);
+      if (pe === 'pEstilos') { todosEstilos(b.dataset.modo === 'estilos'); cargarRecientes(); }
+      if (b.dataset.modo === 'estilos') { var y = $('secEstilos').getBoundingClientRect().top + pageYOffset - 96; scrollTo(0, Math.max(0, y)); } else scrollTo(0, 0);
+      if (pe === 'pMios') cargarPedidos();
+      if (pe === 'pGaleria') cargarGaleria();
+      if (pe === 'pVoces') pintarVoces();
+      if (pe === 'pFav') pintarFav();
+      if (pe === 'pBorr') pintarBorradores();
     });
   });
+  /* categorías que se pliegan (computadora) */
+  document.querySelectorAll('nav .grupo').forEach(function (g) {
+    g.addEventListener('click', function () {
+      var cerrado = g.classList.toggle('cerrado'); g.setAttribute('aria-expanded', cerrado ? 'false' : 'true');
+      for (var x = g.nextElementSibling; x && !x.classList.contains('grupo') && x.dataset && x.dataset.pest; x = x.nextElementSibling) x.classList.toggle('plegado', cerrado);
+    });
+  });
+  /* «Más» (teléfono): el resto del menú en una hoja */
+  (function () {
+    var h = $('hojaMas');
+    document.querySelectorAll('nav button.extra').forEach(function (b) {
+      var x = document.createElement('button'); x.type = 'button'; x.innerHTML = b.innerHTML; x.onclick = function () { b.click(); }; h.appendChild(x);
+    });
+    var p = document.createElement('div'); p.className = 'pie-cupo'; p.id = 'cupoMas'; h.appendChild(p);
+    $('btnMas').addEventListener('click', function (e) { e.stopPropagation(); ver(h, h.classList.contains('oculto')); });
+    document.addEventListener('click', function (e) { if (!h.contains(e.target)) ver(h, false); });
+  })();
 
   /* archivos */
   $('archivos').addEventListener('change', function () {
@@ -1118,6 +1286,7 @@
     }).then(function (id) {
       progreso(1, 1, ''); ver($('progreso'), false);
       aviso($('okPedido'), 'Pedido ' + id + ' enviado. José lo revisará y verás el estado en «Mis pedidos».');
+      clearTimeout(borrReloj); if (borrId) quitarBorrador(borrId); borrId = ''; borrSucio = false; $('borrTxt').textContent = '';
       ['idea', 'vozDet', 'narrTexto', 'musDet', 'enlaces', 'fecha', 'canalPropio', 'sonDet'].forEach(function (k) { $(k).value = ''; });
       ['narracion', 'urgente', 'derechos', 'consienteVoz', 'vozOtros'].forEach(function (k) { $(k).checked = false; });
       notas.length = 0; sonidos.length = 0; voces.length = 0; archivos = []; formato = ''; pintarFormatos(); ver($('estiloElegido'), false); irPaso(0, true);
@@ -1160,6 +1329,24 @@
               .catch(function (er) { alert(er.message); b.disabled = false; });
           };
           pie.appendChild(b);
+        }
+        var CAM = { pedidos: 'Cambios pedidos: esperando a José', aceptado: 'José aceptó tus cambios: verás aquí el video corregido', rechazado: 'Cambios no aceptados' };
+        if (p.cambios_estado && CAM[p.cambios_estado]) pie.appendChild(el('div', 'ayuda', CAM[p.cambios_estado]));
+        if (p.cambios_estado !== 'pedidos' && (p.cambios_n || 0) < 3) {
+          var bc = el('button', '', 'Pedir cambios'); bc.type = 'button';
+          var caja = el('div', 'cambios oculto'), ta = document.createElement('textarea'); ta.maxLength = 800; ta.placeholder = 'Explica qué quieres cambiar. Ejemplo: «en el segundo 10 el texto tiene una falta» o «la música está muy alta».';
+          ta.setAttribute('aria-label', 'Qué quieres cambiar'); var er = el('div', 'aviso mal oculto'), dos = el('div', 'dos');
+          var en = el('button', 'principal', 'Enviar a José'), ca = el('button', '', 'Cancelar'); en.type = ca.type = 'button';
+          dos.appendChild(ca); dos.appendChild(en); caja.appendChild(ta); caja.appendChild(er); caja.appendChild(dos);
+          bc.onclick = function () { ver(caja, true); ver(bc, false); ta.focus(); };
+          ca.onclick = function () { ver(caja, false); ver(bc, true); aviso(er, ''); };
+          en.onclick = function () {
+            var txt = ta.value.trim(); if (txt.length < 10) { aviso(er, 'Explica qué quieres cambiar (al menos una frase).'); return; }
+            en.disabled = true; aviso(er, '');
+            api('pedirCambios', token, p.id, txt).then(function () { caja.remove(); bc.remove(); pie.appendChild(el('div', 'aviso ok', 'Enviado. José lo leerá y verás su respuesta aquí.')); })
+              .catch(function (x) { aviso(er, x.message); en.disabled = false; });
+          };
+          pie.appendChild(bc); pie.appendChild(caja);
         }
         o.appendChild(pie); cont.appendChild(o);
       });
