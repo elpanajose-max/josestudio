@@ -33,6 +33,9 @@
   html { background:var(--bg); }
   body { margin:0; min-height:100vh; color:var(--txt); background:var(--bg); font:17px/1.5 Outfit,"Segoe UI Variable","Segoe UI",system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
   .oculto { display:none !important; }
+  .wa-fila { display:flex; gap:8px; flex-wrap:wrap; } .wa-fila select { flex:1 1 230px; min-width:0; width:auto; } .wa-fila input { flex:1 1 170px; min-width:0; width:auto; }
+  #waCaja { margin-bottom:14px; } #waCaja b { font-size:17px; } #waCaja .wa-bot { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+  #waCaja .wa-bot button { width:auto; margin:0; } #btnWaNo { background:none; border:0; color:inherit; opacity:.75; text-decoration:underline; cursor:pointer; padding:10px 6px; font:inherit; }
   /* al actualizar con sesión abierta: pantalla de carga en vez de la entrada, hasta que el servidor confirma la sesión */
   #cargando { display:none; }
   html.reanudando .hero, html.reanudando main { display:none !important; }
@@ -75,7 +78,7 @@
   .tarjeta { background:var(--sup); border:1px solid var(--borde); border-radius:22px; padding:20px 18px; margin-bottom:16px; }
   label { display:block; font-weight:500; margin:18px 0 7px; font-size:15px; color:#e4e4ea; }
   label small { font-weight:400; color:var(--suave); }
-  input[type=text], input[type=password], input[type=url], input[type=date], select, textarea { width:100%; padding:14px 15px; font:inherit; color:var(--txt);
+  input[type=text], input[type=password], input[type=url], input[type=date], input[type=tel], select, textarea { width:100%; padding:14px 15px; font:inherit; color:var(--txt);
     border:1.5px solid var(--borde); border-radius:14px; background:var(--hondo); outline:none; color-scheme:dark; transition:border-color .15s; }
   input:focus, select:focus, textarea:focus { border-color:var(--lima); }
   ::placeholder { color:#74747e; }
@@ -456,6 +459,9 @@
       <p class="ayuda">Nadie ve tu contraseña, tampoco José. Si la olvidas, pídele una nueva.</p>
       <label for="rContacto">¿Quién eres para José? <small>(para que te reconozca)</small></label>
       <input id="rContacto" type="text" maxlength="120" placeholder="ej. su prima María, de Maracay">
+      <label for="rWaNum">WhatsApp <small>(opcional: para avisarte cuando José acepte tu cuenta)</small></label>
+      <div class="wa-fila"><select id="rWaPais" aria-label="País y código"></select><input id="rWaNum" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="tu número"></div>
+      <p class="ayuda" id="rWaVer">Elige tu país y escribe tu número. Solo lo ve José.</p>
       <label for="rNota">Mensaje <small>(opcional)</small></label>
       <input id="rNota" type="text" maxlength="300">
       <div id="errRegistro" class="aviso mal oculto"></div>
@@ -480,6 +486,7 @@
       <li>Este portal no publica nada en ninguna red social. Si publicas un video, eres responsable de cómo lo usas.</li>
       <li>Tu voz y tus sonidos: solo puedes enviar tu propia voz y sonidos grabados por ti. Tu voz se usa (y se clona, si lo eliges) solo para tus videos, después de que José la apruebe. Puedes pedir que se borre en cualquier momento.</li>
       <li>Hay un límite de pedidos por semana.</li>
+      <li><b>Tu actividad en la página:</b> José puede ver cuándo estás usando la página y cuándo fue la última vez que entraste. Solo lo ve él, para atender mejor los pedidos; no se comparte con nadie más.</li>
     </ol>
     <div class="term-pie">
     <label class="check"><input id="chkTerminos" type="checkbox"> He leído y acepto los términos.</label>
@@ -489,6 +496,14 @@
 
   <!-- App -->
   <section id="vApp" class="oculto">
+    <div id="waCaja" class="tarjeta oculto">
+      <b>¿Quieres que te avisemos por WhatsApp?</b>
+      <p class="ayuda">Puedes agregar tu número de WhatsApp para enviarte notificaciones, si así lo deseas. Solo lo ve José.</p>
+      <div class="wa-fila"><select id="wWaPais" aria-label="País y código"></select><input id="wWaNum" type="tel" inputmode="tel" maxlength="20" autocomplete="tel-national" placeholder="tu número"></div>
+      <p class="ayuda" id="wWaVer">Elige tu país y escribe tu número.</p>
+      <div id="errWa" class="aviso mal oculto"></div>
+      <div class="wa-bot"><button id="btnWa" class="principal" type="button">Guardar mi número</button><button id="btnWaNo" type="button">Ahora no</button></div>
+    </div>
     <div id="avisosPed" aria-live="polite"></div>
     <nav id="menu">
       <button type="button" class="grupo">General</button>
@@ -847,9 +862,11 @@
     return {
       login: function (u, c) {
         if (u !== 'demo' || c !== '') throw new Error('Usuario o contraseña incorrectos.');
-        return { token: 'x'.repeat(64), nombre: 'Persona de prueba', terminos: Number(LS.getItem('pp_term') || 0) };
+        return { token: 'x'.repeat(64), nombre: 'Persona de prueba', terminos: Number(LS.getItem('pp_term') || 0), whatsapp: false };
       },
+      guardarWhatsapp: function (t, n) { if (!/^\+\d{8,15}$/.test(n || '')) throw new Error('Revisa el número: elige tu país y escribe el número completo.'); return true; },
       salir: function () { return true; },
+      aqui: function (t, z) { try { LS.setItem('pp_zona', z); } catch (e) {} return true; },
       registrar: function (d) {
         if (!/^[a-z0-9]{3,20}$/.test(d.usuario || '')) throw new Error('El usuario debe tener de 3 a 20 letras minúsculas o números, sin espacios.');
         if (!d.nombre) throw new Error('Escribe tu nombre.');
@@ -924,7 +941,7 @@
       .then(function (r) {
         token = r.token; $('clave').value = ''; quienId = $('usuario').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
         var fg = guardado('fav'); if (fg && Array.isArray(fg.estilos) && Array.isArray(fg.voces)) fav = fg;
-        sesion({ t: token, n: r.nombre, u: quienId, term: r.terminos || 0 });
+        sesion({ t: token, n: r.nombre, u: quienId, term: r.terminos || 0, w: r.whatsapp ? 1 : 0 });
         return api('getOpciones', token).then(function (o) { opciones = o; return r; });
       })
       .then(pasar)
@@ -965,6 +982,19 @@
     if (!b) return;
     navSilencio = true; try { b.click(); } finally { navSilencio = false; }
   }
+  /* zona: le dice al servidor en qué sección estás (una palabra de una lista fija), para el Panel de José. Sin datos tuyos. */
+  var ENVIAR_ZONA = false;      // APAGADO: no se envía la sección hasta que José lo apruebe y los términos lo digan
+  var zonaPe = 'pEstilos', zonaMo = '', zonaDicha = '', zonaT = 0;
+  function avisaZona() {
+    if (!ENVIAR_ZONA) return;
+    clearTimeout(zonaT);
+    zonaT = setTimeout(function () {
+      if (!token || document.hidden || $('vApp').classList.contains('oculto')) return;
+      var Z = { pEstilos: zonaMo === 'estilos' ? 'estilos' : 'inicio', pNuevo: 'crear:' + (paso + 1), pVoces: 'voces', pMios: 'pedidos', pGaleria: 'galeria', pFav: 'favoritos', pBorr: 'borradores', pCuenta: 'cuenta' }, z = Z[zonaPe];
+      if (!z || z === zonaDicha) return;
+      zonaDicha = z; api('aqui', token, z).catch(function () {});
+    }, 4000);
+  }
   function anotarSeccion(p, m) {
     if (navSilencio) return;
     try { var h = history.state; if (!h || h.p !== p || (h.m || '') !== (m || '')) history.pushState({ p: p, m: m || '' }, ''); } catch (e) {}
@@ -1001,12 +1031,48 @@
   $('btnRegistro').addEventListener('click', function () {
     aviso($('errRegistro'), '');
     if ($('rClave').value !== $('rClave2').value) { aviso($('errRegistro'), 'Las dos contraseñas no son iguales.'); return; }
+    var waNum; try { waNum = waLeer($('rWaPais'), $('rWaNum')); } catch (e) { aviso($('errRegistro'), e.message); return; }
     $('btnRegistro').disabled = true;
     api('registrar', { nombre: $('rNombre').value.trim(), usuario: $('rUsuario').value.trim().toLowerCase(), clave: $('rClave').value.trim(),
-      contacto: $('rContacto').value.trim(), nota: $('rNota').value.trim() })
+      contacto: $('rContacto').value.trim(), nota: $('rNota').value.trim(), whatsapp: waNum })
       .then(function () { $('rClave').value = $('rClave2').value = ''; $('usuario').value = $('rUsuario').value.trim().toLowerCase(); ver($('cajaRegistro'), false); ver($('okRegistro'), true); })
       .catch(function (e) { aviso($('errRegistro'), e.message); })
       .then(function () { $('btnRegistro').disabled = false; });
+  });
+
+  /* WhatsApp opcional, con código de país. El número solo va al servidor; nunca vuelve a la página. */
+  var PAISES = [["Venezuela", "58"], ["Estados Unidos", "1"], ["Colombia", "57"], ["España", "34"], ["México", "52"], ["Argentina", "54"], ["Aruba", "297"], ["Bolivia", "591"], ["Brasil", "55"], ["Canadá", "1"], ["Chile", "56"], ["Costa Rica", "506"], ["Cuba", "53"], ["Curazao", "599"], ["Ecuador", "593"], ["El Salvador", "503"], ["Guatemala", "502"], ["Honduras", "504"], ["Nicaragua", "505"], ["Panamá", "507"], ["Paraguay", "595"], ["Perú", "51"], ["Puerto Rico", "1"], ["República Dominicana", "1"], ["Trinidad y Tobago", "1"], ["Uruguay", "598"], ["Alemania", "49"], ["Francia", "33"], ["Italia", "39"], ["Portugal", "351"], ["Reino Unido", "44"], ["Otro país (escribe el código y el número)", ""]];
+  function waLeer(sel, inp) {       // '' si lo dejó vacío; '+58412…' si está bien; error si está a medias
+    var num = inp.value.replace(/\D/g, ''); if (!num) return '';
+    var cod = PAISES[Number(sel.value) || 0][1]; if (cod) num = num.replace(/^0+/, '');
+    var t = '+' + cod + num;
+    if (!/^\+\d{8,15}$/.test(t) || (cod && num.length < 6)) throw new Error('Revisa el número de WhatsApp: elige tu país y escribe el número completo.');
+    return t;
+  }
+  [['rWaPais', 'rWaNum', 'rWaVer', 'Elige tu país y escribe tu número. Solo lo ve José.'], ['wWaPais', 'wWaNum', 'wWaVer', 'Elige tu país y escribe tu número.']].forEach(function (x) {
+    var sel = $(x[0]), inp = $(x[1]), verTxt = $(x[2]);
+    PAISES.forEach(function (p, i) { var o = document.createElement('option'); o.value = i; o.textContent = p[0] + (p[1] ? ' (+' + p[1] + ')' : ''); sel.appendChild(o); });
+    function pintar() {
+      var otro = !PAISES[Number(sel.value) || 0][1]; inp.placeholder = otro ? 'código y número, ej. 4915112345678' : 'tu número';
+      try { var t = waLeer(sel, inp); verTxt.textContent = t ? 'Se guardará así: ' + t : x[3]; } catch (e) { verTxt.textContent = 'Sigue escribiendo el número completo…'; }
+    }
+    sel.addEventListener('change', pintar); inp.addEventListener('input', function () { if (x[0] === 'wWaPais') aviso($('errWa'), ''); pintar(); });
+  });
+  function mostrarWa() {            // a quien ya tiene cuenta y aún no dio su número se le ofrece una vez; «Ahora no» lo guarda en este dispositivo
+    var s = sesion() || {}, g = guardado('wa');
+    ver($('waCaja'), !!token && !s.w && !g);
+  }
+  $('btnWaNo').addEventListener('click', function () { guardado('wa', { r: 'no' }); ver($('waCaja'), false); });
+  $('btnWa').addEventListener('click', function () {
+    aviso($('errWa'), ''); var n;
+    try { n = waLeer($('wWaPais'), $('wWaNum')); } catch (e) { aviso($('errWa'), e.message); return; }
+    if (!n) { aviso($('errWa'), 'Escribe tu número o pulsa «Ahora no».'); return; }
+    $('btnWa').disabled = true;
+    api('guardarWhatsapp', token, n).then(function () {
+      guardado('wa', { r: 'si' }); sesionPon('w', 1);
+      $('waCaja').innerHTML = ''; $('waCaja').appendChild(el('div', 'aviso ok', 'Listo: guardamos tu WhatsApp. Si quieres cambiarlo o quitarlo, díselo a José.'));
+      setTimeout(function () { ver($('waCaja'), false); }, 6000);
+    }).catch(function (e) { aviso($('errWa'), e.message); $('btnWa').disabled = false; });
   });
 
   $('btnSalir').addEventListener('click', function () { sesion(null); api('salir', token); location.reload(); });
@@ -1021,7 +1087,8 @@
     lista.forEach(function (v) { var o = document.createElement('option'); o.value = o.textContent = v; sel.appendChild(o); });
   }
   function abrirApp() {
-    ver($('vApp'), true);
+    avisaZona();
+    ver($('vApp'), true); mostrarWa();
     llenar($('paraQuien'), opciones.para_quien); llenar($('canalJose'), opciones.canales_jose);
     llenar($('tipo'), opciones.tipos); llenar($('duracion'), opciones.duraciones);
     llenar($('estilo'), opciones.estilos.map(function (e) { return e.nombre; }));
@@ -1108,7 +1175,7 @@
   document.querySelectorAll('#modoIA button').forEach(function (b) { b.addEventListener('click', function () { ponerSinIA(b.dataset.m === 'sin'); }); });
   $('btnSinIA').addEventListener('click', function () { irA('pNuevo'); ponerSinIA(true); irPaso(0); });
   function irPaso(n, dejarAviso) {
-    paso = Math.max(0, Math.min(PASOS.length - 1, n));
+    paso = Math.max(0, Math.min(PASOS.length - 1, n)); if (zonaPe === 'pNuevo') avisaZona();
     document.querySelectorAll('#pNuevo .paso').forEach(function (p, i) { ver(p, i === paso); });
     $('pasoTxt').textContent = 'Paso ' + (paso + 1) + ' de ' + PASOS.length + ' · ' + nombrePaso(paso);
     $('pasoBarra').style.width = Math.round(100 * (paso + 1) / PASOS.length) + '%';
@@ -1441,6 +1508,7 @@
       document.querySelectorAll('.pest').forEach(function (p) { ver(p, p.id === b.dataset.pest); });
       ver($('hojaMas'), false);
       var pe = b.dataset.pest; sesionPon('p', pe); anotarSeccion(pe, b.dataset.modo);
+      zonaPe = pe; zonaMo = b.dataset.modo || ''; avisaZona();
       // la lista de voces es una sola: se muestra en la biblioteca o dentro del pedido, según dónde estés
       var caja = $('cajaVocesEst'), hueco = pe === 'pVoces' ? $('huecoVocesLib') : $('huecoVocesPaso');
       if (pe === 'pVoces') hueco.appendChild(caja); else if (caja.previousElementSibling !== hueco) hueco.parentNode.insertBefore(caja, hueco.nextSibling);
