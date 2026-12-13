@@ -761,6 +761,15 @@
 
   /* guardado en este dispositivo (favoritos y borradores); si el navegador no deja, sigue sin guardar */
   var quienId = '';
+  /* sesión de la pestaña: sobrevive a «actualizar» y se borra al cerrar la pestaña o al salir. No guarda la contraseña. */
+  function sesion(v) {
+    try {
+      if (v === undefined) { var x = sessionStorage.getItem('js_ses'); return x ? JSON.parse(x) : null; }
+      if (v === null) sessionStorage.removeItem('js_ses'); else sessionStorage.setItem('js_ses', JSON.stringify(v));
+    } catch (e) {}
+    return null;
+  }
+  function sesionPon(k, v) { var x = sesion(); if (x) { x[k] = v; sesion(x); } }
   var memoria = {};
   function guardado(k, v) {
     var kk = 'js_' + k + '_' + quienId;
@@ -887,17 +896,31 @@
       .then(function (r) {
         token = r.token; $('clave').value = ''; quienId = $('usuario').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
         var fg = guardado('fav'); if (fg && Array.isArray(fg.estilos) && Array.isArray(fg.voces)) fav = fg;
+        sesion({ t: token, n: r.nombre, u: quienId, term: r.terminos || 0 });
         return api('getOpciones', token).then(function (o) { opciones = o; return r; });
       })
-      .then(function (r) {
+      .then(pasar)
+      .catch(function (e) { aviso($('errEntrar'), e.message); })
+      .then(function () { $('btnEntrar').disabled = false; });
+  }
+  function pasar(r) {
         ver($('vEntrar'), false); ver($('btnSalir'), true); document.body.classList.add('dentro'); $('saludo').textContent = 'Hola, ' + String(r.nombre || '').split(' ')[0];
         var nom = String(r.nombre || '').trim(); $('quienNom').textContent = nom.split(' ')[0];
         $('ava').textContent = nom.split(/\s+/).slice(0, 2).map(function (x) { return x.charAt(0); }).join('').toUpperCase(); ver($('quien'), !!nom);
         $('pTerm').innerHTML = document.querySelector('.term-cab').outerHTML + document.querySelector('.terminos').outerHTML;
         if ((r.terminos || 0) < opciones.version_terminos) { ver($('vTerminos'), true); } else { abrirApp(); }
-      })
-      .catch(function (e) { aviso($('errEntrar'), e.message); })
-      .then(function () { $('btnEntrar').disabled = false; });
+  }
+  /* al actualizar la página: seguir dentro y en la misma sección */
+  function reanudar() {
+    var s = sesion();
+    if (!s || typeof s.t !== 'string' || s.t.length !== 64) return;
+    token = s.t; quienId = String(s.u || '').replace(/[^a-z0-9]/g, '');
+    var fg = guardado('fav'); if (fg && Array.isArray(fg.estilos) && Array.isArray(fg.voces)) fav = fg;
+    ver($('vEntrar'), false);
+    api('getOpciones', token).then(function (o) {
+      opciones = o; pasar({ nombre: s.n, terminos: s.term || 0 });
+      if (!$('vApp').classList.contains('oculto') && /^p[A-Za-z]+$/.test(s.p || '') && s.p !== 'pEstilos') irA(s.p);
+    }).catch(function () { token = ''; quienId = ''; sesion(null); ver($('vEntrar'), true); });   // sesión caducada: vuelve a pedir la entrada
   }
   /* contraseñas: siempre ocultas (•••); solo quien escribe puede pulsar «Ver» */
   document.querySelectorAll('input[type=password]').forEach(function (i) {
@@ -935,10 +958,10 @@
       .then(function () { $('btnRegistro').disabled = false; });
   });
 
-  $('btnSalir').addEventListener('click', function () { api('salir', token); location.reload(); });
+  $('btnSalir').addEventListener('click', function () { sesion(null); api('salir', token); location.reload(); });
   $('chkTerminos').addEventListener('change', function () { $('btnTerminos').disabled = !this.checked; });
   $('btnTerminos').addEventListener('click', function () {
-    api('aceptarTerminos', token, opciones.version_terminos).then(function () { ver($('vTerminos'), false); abrirApp(); });
+    api('aceptarTerminos', token, opciones.version_terminos).then(function () { sesionPon('term', opciones.version_terminos); ver($('vTerminos'), false); abrirApp(); });
   });
 
   /* ---------- formulario ---------- */
@@ -1363,7 +1386,7 @@
       document.querySelectorAll('nav button').forEach(function (x) { x.classList.toggle('activo', x === b || (!base && x.id === 'btnMas')); });
       document.querySelectorAll('.pest').forEach(function (p) { ver(p, p.id === b.dataset.pest); });
       ver($('hojaMas'), false);
-      var pe = b.dataset.pest;
+      var pe = b.dataset.pest; sesionPon('p', pe);
       // la lista de voces es una sola: se muestra en la biblioteca o dentro del pedido, según dónde estés
       var caja = $('cajaVocesEst'), hueco = pe === 'pVoces' ? $('huecoVocesLib') : $('huecoVocesPaso');
       if (pe === 'pVoces') hueco.appendChild(caja); else if (caja.previousElementSibling !== hueco) hueco.parentNode.insertBefore(caja, hueco.nextSibling);
@@ -1683,6 +1706,7 @@
       });
     }).catch(function (e) { cont.textContent = e.message; });
   }
+  reanudar();
 })();
 </script>
 </body>
