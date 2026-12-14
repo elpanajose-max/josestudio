@@ -205,6 +205,7 @@
   .chat .msg { max-width:82%; padding:8px 12px; border-radius:16px; font-size:15px; line-height:1.35; white-space:pre-wrap; overflow-wrap:anywhere; }
   .chat .msg.yo { align-self:flex-end; background:var(--tinte); border:1px solid var(--borde); border-bottom-right-radius:4px; }
   .chat .msg.jose { align-self:flex-start; background:var(--sup3); border-bottom-left-radius:4px; }
+  .chat .msg.escribiendo { opacity: .7; font-style: italic; }
   .chat .msg.ia { align-self:flex-start; background:var(--sup2); border:1px dashed var(--suave); border-bottom-left-radius:4px; }
   .chat .iaAviso { margin:4px 0 8px; padding:8px 12px; border-radius:12px; background:var(--tinte); border:1px dashed var(--borde); font-size:13px; color:var(--suave); }
   .chat .msg small { display:block; margin-top:4px; font-size:11px; color:var(--suave); }
@@ -987,9 +988,12 @@
         var c = JSON.parse(LS.getItem('pp_chat') || '{}'), mid = 'F' + new Date().toISOString().replace(/\D/g, '').slice(0, 14) + Math.floor(Math.random() * 900 + 100), foto = '';
         if (b64) { foto = mid + '.jpg'; try { LS.setItem('pp_chatfoto_' + foto, JSON.stringify({ mime: mime, b64: b64 })); } catch (e) { throw new Error('La foto no cabe en la prueba local.'); } }
         (c[id] = c[id] || []).push({ id: mid, de: 'yo', texto: txt, foto: foto, fecha: new Date().toISOString() });
-        var ia = '';   // simulación: con el botón encendido responde una IA de mentira; «#429» simula el límite gratis (no responde)
-        if (id === 'P20261213000000098' && LS.getItem('pp_ia') !== '0' && txt.indexOf('#429') < 0) { ia = 'A' + mid.slice(1); c[id].push({ id: ia, de: 'ia', texto: '(Prueba local, sin IA real) ¡Gracias por tu mensaje! José lo leerá y te responderá pronto.', foto: '', fecha: new Date().toISOString() }); }
-        LS.setItem('pp_chat', JSON.stringify(c)); return { id: mid, foto: foto, ia: ia }; },
+        LS.setItem('pp_chat', JSON.stringify(c)); return { id: mid, foto: foto, ia: id === 'P20261213000000098' && LS.getItem('pp_ia') !== '0' }; },
+      responderChat: function (t, id, mid) {   // simulación: IA de mentira con 2 s de espera; «#429» simula el límite gratis (no responde)
+        return new Promise(function (ok) { setTimeout(function () { var c = JSON.parse(LS.getItem('pp_chat') || '{}'), l = c[id] || [], u = l[l.length - 1];
+          if (!u || u.id !== mid || String(u.texto).indexOf('#429') >= 0) return ok('');
+          l.push({ id: 'A' + mid.slice(1), de: 'ia', texto: '(Prueba local, sin IA real) ¡Gracias por tu mensaje! José lo leerá y te responderá pronto.', foto: '', fecha: new Date().toISOString() });
+          LS.setItem('pp_chat', JSON.stringify(c)); ok('A' + mid.slice(1)); }, 2000); }); },
       pedirDescarga: function (t, id) { if (LS.getItem('pp_desc')) throw new Error('Ya pediste la descarga de este video.'); LS.setItem('pp_desc', 'solicitada'); return true; }
     };
   })();
@@ -2016,7 +2020,15 @@
       var t = ta.value.trim(); if (!t && !foto) { aviso(err, 'Escribe un mensaje o elige una foto.'); return; }
       be.disabled = bf.disabled = true; aviso(err, '');
       api('enviarChat', token, p.id, t, foto ? foto.mime : '', foto ? foto.b64 : '')
-        .then(function () { ta.value = ''; foto = null; ver(adj, false); return cargar(); })
+        .then(function (r) {      // el mensaje se ve al momento; si la IA está encendida, su respuesta se pide aparte
+          ta.value = ''; foto = null; ver(adj, false);
+          return cargar().then(function () {
+            be.disabled = bf.disabled = false;
+            if (!r || !r.ia) return;
+            var esc = el('div', 'msg ia escribiendo', '🤖 El asistente está escribiendo…'); hilo.appendChild(esc); hilo.scrollTop = hilo.scrollHeight;
+            return api('responderChat', token, p.id, r.id).catch(function () {}).then(function () { return cargar(); });
+          });
+        })
         .catch(function (e) { aviso(err, e.message); })
         .then(function () { be.disabled = bf.disabled = false; });
     };
