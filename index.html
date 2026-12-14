@@ -167,6 +167,14 @@
   .fmt b { font-size:15px; font-weight:600; line-height:1.15; } .fmt small { font-size:12px; color:var(--suave); line-height:1.25; }
   .fmt.activo, .fmt.activo:hover:not(:disabled) { border-color:var(--lima); background:var(--tinte); }
   .fmt.activo .dib span { border-color:var(--lima); background:var(--lima); }
+  .encargos { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; margin-top:12px; }
+  .encargos .fmt .ico { font-size:30px; line-height:1; }
+  .enEj { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:10px; margin-top:8px; }
+  .enEj .camino { padding:22px 14px; border-radius:18px; border:2px dashed var(--borde); background:var(--hondo); text-align:center; color:var(--suave); font-size:14px; line-height:1.35; }
+  .enEj .camino b { display:block; color:var(--texto, inherit); font-size:15px; margin-bottom:4px; }
+  .enOpc { display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+  .enOpc button { min-height:40px; padding:6px 14px; border-radius:14px; background:var(--hondo); border:2px solid var(--borde); font-size:15px; }
+  .enOpc button.activo { border-color:var(--lima); background:var(--tinte); }
   .elegido { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; margin:12px 0 0; border-radius:16px; background:var(--tinte); font-size:16px; }
   .elegido button { min-height:38px; padding:4px 14px; font-size:14px; }
   .estilo-desc { color:var(--suave); font-size:15px; min-height:20px; margin-top:6px; }
@@ -359,7 +367,7 @@
     body.dentro nav button.activo svg { stroke:var(--lima2); }
     body.dentro main { max-width:none; margin:0 0 0 252px; padding:88px 30px 60px; }
     body.dentro .pest { max-width:none; margin-left:auto; margin-right:auto; }      /* inicio, estilos y galería ocupan todo el ancho */
-    body.dentro #pNuevo, body.dentro #pMios, body.dentro #pCuenta, body.dentro #pBorr, body.dentro #pVoces { max-width:1100px; }   /* formularios y listas: columna centrada */
+    body.dentro #pNuevo, body.dentro #pMios, body.dentro #pCuenta, body.dentro #pEncargo, body.dentro #pBorr, body.dentro #pVoces { max-width:1100px; }   /* formularios y listas: columna centrada */
     body.dentro main { padding-left:36px; padding-right:36px; }
     .portada { min-height:clamp(350px, 24vw, 620px); }
     .fila-est .est, .fila-est .est:hover:not(:disabled) { width:calc((100% - 60px) / 6); min-width:170px; max-width:none; }
@@ -510,6 +518,7 @@
       <button type="button" data-pest="pEstilos" class="activo base"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</button>
       <button type="button" data-pest="pNuevo" class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Crear<span class="largo"> video</span></span></button>
       <button type="button" data-pest="pNuevo" data-modo="sinia" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>Video sin IA</button>
+      <button type="button" data-pest="pEncargo" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Más creaciones</button>
       <button type="button" class="grupo">Recursos</button>
       <button type="button" data-pest="pEstilos" data-modo="estilos" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/></svg>Estilos visuales</button>
       <button type="button" data-pest="pVoces" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>Voces</button>
@@ -722,6 +731,30 @@
       <h3 style="margin-top:22px">Voces</h3><div id="favVoces" class="voces"></div>
     </div>
 
+    <div id="pEncargo" class="tarjeta pest oculto">
+      <h2 style="margin-top:0">Más creaciones</h2>
+      <p class="ayuda">Además de videos, José puede crear juegos, modelos 3D, música y videos para negocios. Funciona igual que los videos: haces el pedido, José lo revisa y te avisa. Cuenta para tus pedidos de la semana.</p>
+      <div id="enTipos" class="encargos"></div>
+      <div id="enSec" class="oculto">
+        <div class="elegido"><span id="enElegido"></span><button type="button" id="enCambiar">Cambiar</button></div>
+        <p id="enAyuda" class="ayuda" style="margin-top:10px"></p>
+        <h3 style="margin-top:18px">Ejemplos</h3>
+        <div id="enEjemplos" class="enEj"></div>
+        <h3 style="margin-top:22px">Tu pedido</h3>
+        <div id="enCampos"></div>
+        <label for="enIdea" id="enIdeaL">Cuéntale tu idea</label>
+        <textarea id="enIdea" maxlength="1500" rows="5"></textarea>
+        <label for="enPara">¿Para quién es este pedido?</label>
+        <select id="enPara"><option>Para mí</option><option>Para un negocio</option><option>Para vender</option><option>Para regalar</option><option>Para los canales de José</option></select>
+        <label for="enEnlaces">Ejemplos o referencias <small>(opcional: enlaces o nombres, uno por línea)</small></label>
+        <textarea id="enEnlaces" maxlength="500" rows="2" placeholder="Un enlace de algo parecido a lo que quieres"></textarea>
+        <label class="check" style="margin-top:16px"><input id="enDerechos" type="checkbox"> Lo que pido es original: sin personajes, logos, marcas, canciones ni artistas de otros.</label>
+        <div id="enErr" class="aviso mal oculto"></div>
+        <div id="enOk" class="aviso ok oculto"></div>
+        <button id="enEnviar" class="principal" type="button" style="margin-top:14px">Enviar a José</button>
+      </div>
+    </div>
+
     <div id="pCuenta" class="tarjeta pest oculto">
       <h2 style="margin-top:0">Créame una cuenta</h2>
       <p class="ayuda">¿Necesitas una cuenta para tu canal? Pídela aquí y José te la crea cuando tenga tiempo, normalmente en la noche.</p>
@@ -923,6 +956,9 @@
       },
       pedirCuenta: function (t, d) { if (!d || !Array.isArray(d.nombres) || d.nombres.length < 3 || d.nombres.length > 5) throw new Error('Escribe de 3 a 5 nombres.');
         if (d.reviso_libres !== true) throw new Error('Marca la casilla de nombres libres.'); LS.setItem('pp_cuenta', JSON.stringify(d)); return true; },
+      pedirEncargo: function (t, d) { if (!d || String(d.idea || '').trim().length < 15) throw new Error('Cuéntale tu idea con un poco más de detalle.');
+        if (d.derechos !== true) throw new Error('Marca la casilla de derechos.'); var c = simulado.cupo(); if (c.usados >= c.limite) throw new Error('Ya usaste tus pedidos de esta semana.');
+        pedidos.push({ id: 'E' + Date.now(), estado: 'esperando', creado: new Date().toISOString(), resumen: d.tipo, encargo: true }); LS.setItem('pp_encargo', JSON.stringify(d)); return true; },
       pedirCambios: function (t, id, txt) { if (String(txt || '').trim().length < 10) throw new Error('Explica qué quieres cambiar (al menos una frase).'); LS.setItem('pp_cam', 'pedidos'); return true; },
       pedirDescarga: function (t, id) { if (LS.getItem('pp_desc')) throw new Error('Ya pediste la descarga de este video.'); LS.setItem('pp_desc', 'solicitada'); return true; }
     };
@@ -1476,6 +1512,78 @@
       $('btnEnviar').disabled = c.usados >= c.limite;
     });
   }
+
+  /* ---------- «Más creaciones»: pedidos que no son videos. Arriba ejemplos, abajo formulario. Solo deja la solicitud; José la aprueba ---------- */
+  var TIPOS_ENC = [
+    { n: 'Juegos', i: '🎮', a: 'Un juego sencillo con tu idea y tus personajes: para jugar en la web (teléfono o computadora) o dentro de Roblox.',
+      idea: 'Cuéntale de qué trata el juego: el personaje, qué hay que hacer para ganar y cómo te lo imaginas.',
+      c: [{ k: 'plataforma', t: '¿Dónde se juega?', o: ['Web (teléfono o computadora)', 'Roblox'] },
+          { k: 'publico', t: '¿Para quién es el juego?', o: ['Niños pequeños', 'Niños y jóvenes', 'Adultos', 'Toda la familia'] }] },
+    { n: 'Modelos 3D', i: '🧊', a: 'Un objeto o personaje en 3D, propio e inventado, para usarlo en videos, imprimirlo en una impresora 3D o venderlo.',
+      idea: 'Describe el objeto: forma, colores, tamaño y cualquier detalle importante.',
+      c: [{ k: 'objeto', t: '¿Qué objeto quieres?', txt: 'Ej.: una lámpara con forma de hongo, un erizo explorador…' },
+          { k: 'uso', t: '¿Para qué es?', o: ['Para un video', 'Para impresión 3D', 'Para vender'] }] },
+    { n: 'Música y sonidos', i: '🎵', a: 'Una pista de música original o un efecto de sonido, hechos en la PC de José. Sin imitar canciones ni artistas conocidos.',
+      idea: 'Cuéntale para qué es y cómo debe sonar (alegre, tranquila, épica…).',
+      c: [{ k: 'clase', t: '¿Qué necesitas?', o: ['Pista de música', 'Efecto de sonido'] },
+          { k: 'estilo', t: 'Estilo', txt: 'Ej.: salsa alegre, piano tranquilo, lluvia y truenos…' },
+          { k: 'duracion', t: 'Duración', o: ['Menos de 5 s', '5 a 15 s', '30 s', '1 min', '2 min', '3 min'] }] },
+    { n: 'Videos para negocios', i: '🏪', a: 'Un video para promocionar un negocio: tienda, comida, servicios… con su nombre y lo que vende.',
+      idea: 'Cuéntale qué quieres que se vea y qué mensaje debe dar el video (ofertas, dirección, horario…).',
+      c: [{ k: 'negocio', t: 'Nombre del negocio', txt: 'Ej.: Panadería La Esquina' },
+          { k: 'vende', t: '¿Qué vende?', txt: 'Ej.: pan dulce, tortas y café' },
+          { k: 'duracion', t: 'Duración', o: ['15 s', '30 s', '60 s', '90 s'] },
+          { k: 'formato', t: 'Formato', o: ['Vertical (teléfono)', 'Horizontal (pantalla ancha)'] }] },
+    { n: 'Otras creaciones', i: '✨', a: 'Páginas web, logos, miniaturas, portadas, invitaciones animadas, personajes propios o fondos de pantalla.',
+      idea: 'Cuéntale tu idea con detalle: nombres, colores, para qué la usarás.',
+      c: [{ k: 'clase', t: '¿Qué quieres?', o: ['Página web', 'Logo, miniatura o portada', 'Invitación animada', 'Personaje o mascota', 'Fondos de pantalla e imágenes'] }] }];
+  (function () {
+    var tipo = null, valores = {}, c = $('enTipos');
+    function campos() {
+      var box = $('enCampos'); box.innerHTML = ''; valores = {};
+      tipo.c.forEach(function (q) {
+        var l = document.createElement('label'); l.textContent = q.t; box.appendChild(l);
+        if (q.o) {
+          var g = document.createElement('div'); g.className = 'enOpc'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', q.t);
+          q.o.forEach(function (op) { var b = document.createElement('button'); b.type = 'button'; b.textContent = op;
+            b.addEventListener('click', function () { valores[q.k] = op; g.querySelectorAll('button').forEach(function (x) { x.classList.toggle('activo', x === b); }); });
+            g.appendChild(b); });
+          box.appendChild(g);
+        } else {
+          var x = document.createElement('input'); x.type = 'text'; x.maxLength = 120; x.placeholder = q.txt || ''; x.setAttribute('aria-label', q.t);
+          x.addEventListener('input', function () { valores[q.k] = x.value.trim(); }); box.appendChild(x);
+        }
+      });
+    }
+    function ejemplos() {   /* sin muestras todavía: tarjeta «Muestras en camino» */
+      var e = $('enEjemplos'); e.innerHTML = '';
+      var m = ((typeof opciones === 'object' && opciones) ? (opciones.ejemplos_creaciones || {})[tipo.n] : null) || [];
+      if (!m.length) { var d = document.createElement('div'); d.className = 'camino'; d.innerHTML = '<b>Muestras en camino</b>José está preparando ejemplos de esta sección. Ya puedes hacer tu pedido.'; e.appendChild(d); }
+    }
+    TIPOS_ENC.forEach(function (t) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'fmt';
+      b.innerHTML = '<span class="dib ico" aria-hidden="true"></span><b></b>'; b.querySelector('.ico').textContent = t.i; b.querySelector('b').textContent = t.n;
+      b.addEventListener('click', function () { tipo = t; $('enElegido').textContent = t.i + ' ' + t.n; $('enAyuda').textContent = t.a; $('enIdeaL').textContent = 'Cuéntale tu idea'; $('enIdea').placeholder = t.idea;
+        campos(); ejemplos(); ver(c, false); ver($('enSec'), true); aviso($('enErr'), ''); aviso($('enOk'), ''); });
+      c.appendChild(b);
+    });
+    $('enCambiar').addEventListener('click', function () { ver($('enSec'), false); ver(c, true); });
+    $('enEnviar').addEventListener('click', function () {
+      aviso($('enErr'), ''); aviso($('enOk'), '');
+      if (!tipo) { aviso($('enErr'), 'Elige qué quieres crear.'); return; }
+      var falta = tipo.c.filter(function (q) { return !valores[q.k] || valores[q.k].length < (q.o ? 1 : 2); })[0];
+      if (falta) { aviso($('enErr'), 'Completa: ' + falta.t.replace(/[¿?]/g, '') + '.'); return; }
+      var idea = $('enIdea').value.trim();
+      if (idea.length < 15) { aviso($('enErr'), 'Cuéntale tu idea con un poco más de detalle.'); return; }
+      if (!$('enDerechos').checked) { aviso($('enErr'), 'Marca la casilla: lo que pides es original.'); return; }
+      $('enEnviar').disabled = true;
+      api('pedirEncargo', token, { tipo: tipo.n, campos: valores, para: $('enPara').value, idea: idea, enlaces: $('enEnlaces').value.trim(), derechos: true }).then(function () {
+        aviso($('enOk'), 'Pedido enviado. José lo revisa y te avisa si puede hacerlo.');
+        $('enIdea').value = ''; $('enEnlaces').value = ''; $('enDerechos').checked = false; campos();
+        refrescarCupo();
+      }).catch(function (e) { aviso($('enErr'), e.message || String(e)); }).then(function () { $('enEnviar').disabled = false; });
+    });
+  })();
 
   /* ---------- «Créame una cuenta»: solo deja la solicitud; José crea la cuenta a mano y entrega los datos fuera de la página ---------- */
   (function () {
