@@ -579,7 +579,7 @@
     <div id="hojaMas" class="oculto"></div>
 
     <div id="pEstilos" class="pest">
-      <button type="button" id="tutoCaja" class="tuto-caja oculto"><span class="tuto-mini"><img id="tutoMini" alt=""><i aria-hidden="true">▶</i></span><span><b>Mira cómo funciona la página</b><small>Video corto · 4 minutos</small></span></button>
+      <button type="button" id="tutoCaja" class="tuto-caja oculto"><span class="tuto-mini"><img id="tutoMini" alt=""><i aria-hidden="true">▶</i></span><span><b>Mira cómo funciona la página</b><small>Video corto · 5 minutos</small></span></button>
       <div class="portada">
         <img id="portadaImg" class="oculto" alt="">
         <div class="portada-txt">
@@ -832,9 +832,9 @@
   <div class="tuto-hoja">
     <button type="button" class="tuto-x" id="tutoCerrar" aria-label="Cerrar">✕</button>
     <h3 id="tutoTit">¡Bienvenido a JOSÉ STUDIO!</h3>
-    <p id="tutoTxt">Antes de empezar, mira en 4 minutos cómo pedir tu video.</p>
+    <p id="tutoTxt">Antes de empezar, mira en 5 minutos cómo pedir tu video.</p>
     <div class="tuto-video"><img id="tutoPortada" alt=""><video id="tutoVideo" class="oculto" controls playsinline preload="none"></video>
-      <button type="button" id="tutoPlay" class="principal tuto-play">▶ Mira cómo funciona (4 min)</button></div>
+      <button type="button" id="tutoPlay" class="principal tuto-play">▶ Mira cómo funciona (5 min)</button></div>
     <button type="button" id="tutoLuego" class="tuto-luego">Ahora no, lo veo luego</button>
   </div>
 </div>
@@ -1218,7 +1218,7 @@
   function tutoAbrir(primera) {
     if (!tutoListo()) return;
     $('tutoTit').textContent = primera ? '¡Bienvenido a JOSÉ STUDIO!' : 'Cómo funciona la página';
-    $('tutoTxt').textContent = primera ? 'Antes de empezar, mira en 4 minutos cómo pedir tu video.' : 'Video corto de 4 minutos.';
+    $('tutoTxt').textContent = primera ? 'Antes de empezar, mira en 5 minutos cómo pedir tu video.' : 'Video corto de 5 minutos.';
     ver($('tutoLuego'), !!primera);
     var v = $('tutoVideo'); if (!v.getAttribute('src')) { $('tutoPortada').src = fijo('tutorial'); ver($('tutoPortada'), true); ver(v, false); ver($('tutoPlay'), true); }
     ver($('tutoVentana'), true); subAbre('tuto', tutoCerrar); $('tutoPlay').focus();
