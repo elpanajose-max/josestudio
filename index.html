@@ -331,6 +331,10 @@
   .tuto-play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); min-height:56px; padding:0 26px; font-size:18px; border-radius:30px; width:auto; max-width:calc(100% - 24px); box-shadow:0 8px 30px rgba(0,0,0,.6); }
   #tutoPlay.tuto-play { width:auto; white-space:nowrap; top:auto; bottom:7%; transform:translateX(-50%); }
   @media (max-width:520px) { #tutoPlay.tuto-play { font-size:15px; min-height:46px; padding:0 16px; bottom:5%; } }
+  .env-hoja { max-width:440px; padding:30px 22px 20px; } .env-hoja h3 { margin:0 0 8px; font-size:26px; } .env-hoja p { line-height:1.5; margin-bottom:20px; } .env-hoja p b { color:var(--txt); }
+  .env-ok { width:76px; height:76px; margin:0 auto 16px; border-radius:50%; display:grid; place-items:center; background:var(--grad); }
+  .env-ok svg { width:42px; height:42px; fill:none; stroke:var(--tinta); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+  .env-num { display:inline-block; margin:0 0 12px; padding:6px 16px; border-radius:20px; background:var(--hondo); font-weight:600; letter-spacing:.04em; }
   .tuto-luego { margin-top:12px; background:transparent; border:0; color:var(--suave); text-decoration:underline; }
   #estrellas { position:fixed; inset:0; z-index:-1; pointer-events:none; }
   html { background:#000; } body.pal-plata.toque-oro { background:transparent; }
@@ -828,6 +832,16 @@
   </section>
 </main>
 
+<div id="envVentana" class="tuto-velo oculto" role="dialog" aria-modal="true" aria-labelledby="envTit">
+  <div class="tuto-hoja env-hoja">
+    <div class="env-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h3 id="envTit">¡Pedido enviado!</h3>
+    <div id="envNum" class="env-num oculto"></div>
+    <p>Ya le llegó a José. <b>No tienes que hacerlo otra vez.</b><br>En «Mis pedidos» verás cómo va tu video.</p>
+    <button type="button" id="envVer" class="principal">Ver mis pedidos</button>
+    <button type="button" id="envOtro" class="tuto-luego">Hacer otro pedido</button>
+  </div>
+</div>
 <div id="tutoVentana" class="tuto-velo oculto" role="dialog" aria-modal="true" aria-labelledby="tutoTit">
   <div class="tuto-hoja">
     <button type="button" class="tuto-x" id="tutoCerrar" aria-label="Cerrar">✕</button>
@@ -994,7 +1008,7 @@
         var paquete = { id: id, pedido: pendientes[id].pedido, adjuntos: pendientes[id].adjuntos };
         var a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([JSON.stringify(paquete)], { type: 'application/json' }));
-        a.download = 'paquete_' + id + '.json'; a.click();
+        a.download = 'paquete_' + id + '.json'; if (/[?&]paquete/.test(location.search)) a.click();
         pedidos.push({ id: id, estado: 'recibido', creado: paquete.pedido.creado, resumen: (paquete.pedido.idea || '').slice(0, 80), estilo: paquete.pedido.estilo, duracion: paquete.pedido.duracion });
         guardar(); delete pendientes[id];
         return true;
@@ -1927,10 +1941,20 @@
       ['narracion', 'urgente', 'derechos', 'permisoPers', 'consienteVoz', 'vozOtros'].forEach(function (k) { $(k).checked = false; });
       notas.length = 0; sonidos.length = 0; voces.length = 0; archivos = []; formato = ''; pintarFormatos(); ver($('estiloElegido'), false); irPaso(0, true);
       pintarNotas(); pintarSon(); pintarVoz(); pintarArchivos(); actualizar(); refrescarCupo();
+      envAbrir(id);
     }).catch(function (e) {
       ver($('progreso'), false); aviso($('errPedido'), e.message);
     }).then(function () { $('btnEnviar').disabled = false; });
   });
+
+  /* ventana «¡Pedido enviado!»: sin ella el formulario volvía vacío al paso 1 y parecía que se había borrado todo */
+  function envCerrar() { ver($('envVentana'), false); }
+  function envAbrir(id) {
+    var si = /^PED-\d{6,9}$/.test(id); $('envNum').textContent = si ? id : ''; ver($('envNum'), si);
+    ver($('envVentana'), true); subAbre('envio', envCerrar); $('envVer').focus();
+  }
+  $('envVer').addEventListener('click', function () { envCerrar(); delete subAbiertos.envio; document.querySelector('[data-pest="pMios"]').click(); });
+  $('envOtro').addEventListener('click', function () { envCerrar(); subCierra('envio'); });
 
   /* mis pedidos */
   var NOMBRES = { 'sin enviar': 'Sin enviar', recibido: 'Recibido', revisando: 'En revisión', esperando: 'Esperando a José',
