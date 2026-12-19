@@ -331,6 +331,15 @@
   .tuto-play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); min-height:56px; padding:0 26px; font-size:18px; border-radius:30px; width:auto; max-width:calc(100% - 24px); box-shadow:0 8px 30px rgba(0,0,0,.6); }
   #tutoPlay.tuto-play { width:auto; white-space:nowrap; top:auto; bottom:7%; transform:translateX(-50%); }
   @media (max-width:520px) { #tutoPlay.tuto-play { font-size:15px; min-height:46px; padding:0 16px; bottom:5%; } }
+  .rev-caja { margin-top:14px; padding:14px; border-radius:16px; background:var(--hondo); border:1px solid var(--orob,var(--borde)); }
+  .rev-caja h4 { margin:0 0 4px; font-size:18px; } .rev-caja > p { margin:0 0 12px; color:var(--suave); }
+  .rev-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:12px; margin-bottom:14px; }
+  .rev-img { min-width:0; } .rev-img .m { position:relative; aspect-ratio:9/16; border-radius:12px; overflow:hidden; background:var(--sup); display:grid; place-items:center; color:var(--suave); font-size:14px; }
+  .rev-grid.ancho { grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); } .rev-grid.ancho .m { aspect-ratio:16/9; }
+  .rev-img img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; cursor:zoom-in; } .rev-img .m b { position:absolute; left:8px; top:6px; z-index:1; color:#fff; text-shadow:0 1px 6px #000; }
+  .rev-img small { display:block; margin:6px 0; color:var(--suave); line-height:1.35; } .rev-img .cb, .rev-img .cb:hover:not(:disabled) { width:100%; min-height:40px; padding:4px 8px; font-size:14px; }
+  .rev-img.con .m { outline:2px solid var(--lima2); outline-offset:-2px; } .rev-img textarea { width:100%; margin-top:6px; font-size:15px; }
+  .rev-grande { position:fixed; inset:0; z-index:40; background:rgba(0,0,0,.92); display:grid; place-items:center; padding:14px; cursor:zoom-out; } .rev-grande img { max-width:100%; max-height:100%; border-radius:12px; }
   .env-hoja { max-width:440px; padding:30px 22px 20px; } .env-hoja h3 { margin:0 0 8px; font-size:26px; } .env-hoja p { line-height:1.5; margin-bottom:20px; } .env-hoja p b { color:var(--txt); }
   .env-ok { width:76px; height:76px; margin:0 auto 16px; border-radius:50%; display:grid; place-items:center; background:var(--grad); }
   .env-ok svg { width:42px; height:42px; fill:none; stroke:var(--tinta); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
@@ -1013,6 +1022,12 @@
         guardar(); delete pendientes[id];
         return true;
       },
+      getRevision: function (t, id, ns) {      // en local: portal/_rev_demo/NN.jpg
+        return Promise.all(ns.map(function (n) { return fetch('_rev_demo/' + (n < 10 ? '0' : '') + n + '.jpg').then(function (r) { return r.blob(); }).then(function (b) {
+          return new Promise(function (ok) { var l = new FileReader(); l.onload = function () { ok([n, l.result]); }; l.readAsDataURL(b); }); }); }))
+          .then(function (l) { var o = {}; l.forEach(function (x) { o[x[0]] = x[1]; }); return o; });
+      },
+      responderRevision: function (t, id, d) { if (d.ok !== true && !(d.cambios || []).length) throw new Error('Escribe qué quieres cambiar en alguna imagen.'); window.__rev = d; LS.setItem('pp_rev', d.ok ? 'aprobada' : 'cambios'); return true; },
       misPedidos: function () {
         var demo = { id: 'P20261213000000099', estado: 'listo', informe: { aprobado: true,
           cambios: [{ que: 'Se acortó la escena del río de 8 a 4 segundos', por_que: 'el agua empezaba a deformarse a partir del segundo 5' }, { que: 'La voz se cambió a una más pausada', por_que: 'la primera iba demasiado rápido para leer los subtítulos' }],
@@ -1020,7 +1035,8 @@
           consejo: 'La próxima vez di qué pasa al principio, en medio y al final, y cuántos segundos quieres. Ejemplo: «30 segundos: un colibrí llega a una flor, bebe y se va volando al amanecer».' }, creado: new Date().toISOString(), titulo: 'Ejemplo de galería',
           vista: 'about:blank', descarga_estado: LS.getItem('pp_desc') || '', cambios_estado: LS.getItem('pp_cam') || '' };
         var em = ((OPCIONES_LOCAL || {}).estilos || []).filter(function (e) { return e.muestra; }), ayer = new Date(Date.now() - 864e5).toISOString();
-        var demo2 = { id: 'P20261213000000098', estado: 'produccion', creado: new Date().toISOString(), resumen: 'Un zorro que aprende a pescar en el río', estilo: em[1] && em[1].nombre, duracion: '30 s' };
+        var demo2 = { id: 'P20261213000000098', estado: 'produccion', creado: new Date().toISOString(), resumen: 'Un zorro que aprende a pescar en el río', estilo: em[1] && em[1].nombre, duracion: '30 s',
+          revision: { ronda: 1, n: 14, textos: ["Ejemplo de frase del video número 1.", "Ejemplo de frase del video número 1.", "Ejemplo de frase del video número 2.", "Ejemplo de frase del video número 2.", "Ejemplo de frase del video número 3.", "Ejemplo de frase del video número 3.", "Ejemplo de frase del video número 4.", "Ejemplo de frase del video número 4.", "Ejemplo de frase del video número 5.", "Ejemplo de frase del video número 5.", "Ejemplo de frase del video número 6.", "Ejemplo de frase del video número 6.", "Ejemplo de frase del video número 7.", "Ejemplo de frase del video número 7."], estado: LS.getItem('pp_rev') || 'esperando' } };
         demo.creado = ayer; demo.titulo = 'Cascada al amanecer'; demo.estilo = em[4] && em[4].nombre; demo.duracion = '15 s';
         return { pedidos: [demo2, demo].concat(pedidos.slice().reverse()) };
       },
@@ -2063,9 +2079,74 @@
   }
   /* avisos: «el jefe está revisando / aprobó tu pedido». Solo dentro de la página; lo ya visto se recuerda en este dispositivo. */
   var AVISOS = { revisando: 'El jefe está revisando tu pedido', aprobado: 'El jefe aprobó tu pedido, lo estamos procesando' };
+  /* revisar las imágenes antes de animarlas: la persona las aprueba o pide cambios, sin que José haga de intermediario */
+  function porRevisar(p) { var r = p.revision, h = guardado('rev') || {}; return !!r && r.estado === 'esperando' && r.n > 0 && r.n <= 40 && h[p.id] !== r.ronda; }
+  function verGrande(src) {
+    var v = el('div', 'rev-grande'), i = document.createElement('img'); i.src = src; i.alt = 'Imagen ampliada'; v.appendChild(i);
+    var cerrar = function () { v.remove(); }; v.onclick = function () { cerrar(); subCierra('foto'); }; document.body.appendChild(v); subAbre('foto', cerrar);
+  }
+  function pintarRevision(p, d) {
+    var r = p.revision; if (!r) return;
+    if (!porRevisar(p)) {
+      var m = r.estado === 'aprobada' ? '✅ Aprobaste las imágenes. Ahora las estamos animando.' : r.estado === 'cambios' || r.estado === 'esperando' ? '✏️ Recibimos tu respuesta sobre las imágenes.' : '';
+      if (m && ['listo', 'descargado', 'archivado'].indexOf(p.estado) < 0) d.appendChild(el('div', 'ayuda', m)); return;
+    }
+    var bt = el('button', 'principal', '🖼 Revisar mis imágenes'); bt.type = 'button'; bt.style.marginTop = '10px'; d.appendChild(bt);
+    var caja = el('div', 'rev-caja oculto'); d.appendChild(caja);
+    bt.onclick = function () { ver(bt, false); ver(caja, true); abrirRevision(p, caja, bt); subAbre('rev:' + p.id, function () { caja.innerHTML = ''; ver(caja, false); ver(bt, true); }); };
+  }
+  function abrirRevision(p, caja, bt) {
+    var r = p.revision, fichas = []; caja.innerHTML = '';
+    caja.appendChild(el('h4', '', 'Así está quedando tu video'));
+    caja.appendChild(el('p', '', 'Son las imágenes antes de que se muevan. Si alguna no te gusta, toca «Cambiar» y escribe qué quieres.'));
+    var g = el('div', 'rev-grid' + (/16:9|orizontal/.test(p.formato || '') ? ' ancho' : '')); caja.appendChild(g);
+    for (var i = 1; i <= r.n; i++) (function (n) {
+      var f = el('div', 'rev-img'), m = el('div', 'm', 'Cargando…'); m.appendChild(el('b', '', String(n))); f.appendChild(m);
+      if ((r.textos || [])[n - 1]) f.appendChild(el('small', '', '«' + r.textos[n - 1] + '»'));
+      var b = el('button', 'cb', 'Cambiar'), t = document.createElement('textarea'); b.type = 'button'; t.maxLength = 300; t.rows = 3; t.className = 'oculto'; t.placeholder = 'Ej.: que el pelo sea azul'; t.setAttribute('aria-label', 'Qué cambiar en la imagen ' + n);
+      b.onclick = function () { var abre = t.classList.contains('oculto'); ver(t, abre); if (!abre) t.value = ''; else t.focus(); b.textContent = abre ? 'No cambiar' : 'Cambiar'; cuenta(); };
+      t.oninput = cuenta; f.appendChild(b); f.appendChild(t); g.appendChild(f); fichas.push({ n: n, f: f, m: m, t: t });
+    })(i);
+    var er = el('div', 'aviso mal oculto'), si = el('button', 'principal', ''), no = el('button', 'tuto-luego', 'Lo veo luego'); si.type = no.type = 'button';
+    caja.appendChild(er); caja.appendChild(si); caja.appendChild(no);
+    function pide() { return fichas.filter(function (x) { return x.t.value.trim(); }).map(function (x) { return { n: x.n, texto: x.t.value.trim() }; }); }
+    function cuenta() { var c = pide(); fichas.forEach(function (x) { x.f.classList.toggle('con', !!x.t.value.trim()); });
+      si.textContent = c.length ? 'Enviar ' + c.length + (c.length === 1 ? ' cambio' : ' cambios') : '✅ Me gustan todas: hagan el video'; }
+    cuenta();
+    no.onclick = function () { caja.innerHTML = ''; ver(caja, false); ver(bt, true); subCierra('rev:' + p.id); };
+    si.onclick = function () {
+      var c = pide(); aviso(er, '');
+      if (!c.length && fichas.some(function (x) { return !x.t.classList.contains('oculto'); })) { aviso(er, 'Abriste «Cambiar» pero no escribiste nada. Escribe el cambio o toca «No cambiar».'); return; }
+      if (!c.length && !confirm('¿Te gustan todas? Empezaremos a animarlas y después ya no se podrán cambiar.')) return;
+      si.disabled = true; si.textContent = 'Enviando…';
+      api('responderRevision', token, p.id, c.length ? { cambios: c } : { ok: true }).then(function () {
+        var h = guardado('rev') || {}; h[p.id] = r.ronda; guardado('rev', h); subCierra('rev:' + p.id);
+        if (!c.length) p.revision.estado = 'aprobada';
+        caja.innerHTML = ''; ver(caja, true); caja.appendChild(el('h4', '', c.length ? '¡Cambios enviados!' : '¡Imágenes aprobadas!'));
+        caja.appendChild(el('p', '', c.length ? 'Las corregimos y te avisamos para que las veas otra vez.' : 'Ahora les damos movimiento. Te avisamos cuando el video esté listo.'));
+      }).catch(function (e) { aviso(er, e.message); si.disabled = false; cuenta(); });
+    };
+    (function trae(k) {      // de tres en tres, en orden
+      var ns = fichas.slice(k, k + 3).map(function (x) { return x.n; }); if (!ns.length || !caja.contains(g)) return;
+      api('getRevision', token, p.id, ns).then(function (im) {
+        fichas.slice(k, k + 3).forEach(function (x) {
+          if (!/^data:image\/jpeg;base64,/.test(im[x.n] || '')) { x.m.firstChild.textContent = 'No se pudo cargar'; return; }
+          var o = document.createElement('img'); o.src = im[x.n]; o.alt = 'Imagen ' + x.n; o.onclick = function () { verGrande(o.src); }; x.m.appendChild(o);
+        });
+        trae(k + 3);
+      }).catch(function (e) { aviso(er, e.message); });
+    })(0);
+  }
   function avisosDe(pedidos) {
     var visto = guardado('visto') || {}, c = $('avisosPed'), hay = false;
     c.innerHTML = '';
+    (pedidos || []).filter(porRevisar).forEach(function (p) {
+      hay = true;
+      var n = el('div', 'nota'), t = el('div', '', 'Tus imágenes están listas: míralas y dinos si te gustan');
+      t.appendChild(el('small', '', /^PED-\d{6,9}$/.test(p.serie || '') ? p.serie : ''));
+      var b = el('button', '', 'Ver'); b.type = 'button'; b.onclick = function () { document.querySelector('[data-pest="pMios"]').click(); };
+      n.appendChild(t); n.appendChild(b); c.appendChild(n);
+    });
     (pedidos || []).forEach(function (p) {
       if (!AVISOS[p.estado] || !/^P\d{17}$/.test(p.id || '') || visto[p.id] === p.estado) return;
       hay = true;
@@ -2215,6 +2296,7 @@
           var a = document.createElement('a'); a.href = p.descarga; a.target = '_blank'; a.rel = 'noopener';
           a.textContent = '⬇ Descargar video'; a.style.display = 'inline-block'; a.style.marginTop = '8px'; d.appendChild(a);
         }
+        pintarRevision(p, d);
         botonChat(p, d);
         cont.appendChild(d);
       });
