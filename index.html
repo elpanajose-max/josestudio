@@ -103,6 +103,23 @@
   .aviso.mal { background:#3a1717; color:#ffb4b4; }
   .aviso.ok { background:#0f2a1e; color:#7fe3b0; }
   .aviso.info { background:var(--sup2); color:#dedee4; }
+  /* Guiones */
+  .gu-cuenta { text-align:right; color:var(--suave); font-size:14px; margin-top:4px; }
+  .gu-fila, .gu-fila:hover:not(:disabled) { display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:center; width:100%; text-align:left; padding:14px 16px; margin-top:10px; border-radius:16px; background:var(--sup2); border:1px solid var(--borde); min-height:0; }
+  .gu-fila b { font-weight:600; overflow-wrap:anywhere; } .gu-fila small { grid-column:1; color:var(--suave); font-size:14px; }
+  .gu-est { grid-column:2; grid-row:1 / span 2; font-size:14px; padding:5px 11px; border-radius:20px; white-space:nowrap; }
+  .gu-est.espera { background:var(--sup3); color:var(--txt); } .gu-est.lista { background:#0f2a1e; color:#7fe3b0; }
+  .gu-texto { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--hondo); border:1px solid var(--borde); border-radius:14px; padding:13px 15px; max-height:240px; overflow:auto; font-size:16px; margin:8px 0 0; }
+  .gu-bloque { margin-top:20px; } .gu-bloque h4 { margin:0 0 8px; font-size:18px; } .gu-bloque p { margin:0 0 8px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .gu-bloque ul, .gu-bloque ol { margin:0; padding-left:22px; } .gu-bloque li { margin-bottom:8px; overflow-wrap:anywhere; }
+  .gu-escena { background:var(--sup2); border:1px solid var(--borde); border-radius:14px; padding:12px 14px; margin-bottom:8px; }
+  .gu-escena b { display:block; margin-bottom:4px; } .gu-escena span { display:block; overflow-wrap:anywhere; } .gu-escena span i { font-style:normal; color:var(--suave); }
+  .gu-marca { display:inline-block; margin-top:10px; font-size:13px; color:var(--suave); border:1px solid var(--borde); border-radius:20px; padding:3px 10px; margin-bottom:10px; }
+  .gu-espera { display:flex; gap:12px; align-items:flex-start; }
+  .gu-espera::before { content:''; flex:none; width:18px; height:18px; margin-top:3px; border-radius:50%; border:3px solid var(--sup3); border-top-color:var(--lima2); animation:guGira 1s linear infinite; }
+  @keyframes guGira { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce) { .gu-espera::before { animation:none; } }
+  details.gu-antes { margin-top:16px; border-top:1px solid var(--borde); padding-top:12px; } details.gu-antes summary { cursor:pointer; color:var(--suave); }
   #avisosPed .nota { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:13px 15px; border-radius:14px; margin:0 0 12px;
     background:var(--sup2); border:1px solid rgba(255,255,255,.14); border-left:3px solid #e6c25a; font-size:16px; }
   #avisosPed .nota small { display:block; color:var(--suave); font-size:13px; margin-top:2px; }
@@ -428,7 +445,7 @@
     body.dentro nav button.activo svg { stroke:var(--lima2); }
     body.dentro main { max-width:none; margin:0 0 0 252px; padding:88px 30px 60px; }
     body.dentro .pest { max-width:none; margin-left:auto; margin-right:auto; }      /* inicio, estilos y galería ocupan todo el ancho */
-    body.dentro #pNuevo, body.dentro #pMios, body.dentro #pCuenta, body.dentro #pEncargo, body.dentro #pBorr, body.dentro #pVoces { max-width:1100px; }   /* formularios y listas: columna centrada */
+    body.dentro #pNuevo, body.dentro #pMios, body.dentro #pCuenta, body.dentro #pGuion, body.dentro #pEncargo, body.dentro #pBorr, body.dentro #pVoces { max-width:1100px; }   /* formularios y listas: columna centrada */
     body.dentro main { padding-left:36px; padding-right:36px; }
     .portada { min-height:clamp(350px, 24vw, 620px); }
     .fila-est .est, .fila-est .est:hover:not(:disabled) { width:calc((100% - 60px) / 6); min-width:170px; max-width:none; }
@@ -556,6 +573,7 @@
       <li>Tu voz y tus sonidos: solo puedes enviar tu propia voz y sonidos grabados por ti. Tu voz se usa (y se clona, si lo eliges) solo para tus videos, después de que José la apruebe. Puedes pedir que se borre en cualquier momento.</li>
       <li>Hay un límite de pedidos por semana.</li>
       <li><b>Tu actividad en la página:</b> José puede ver cuándo estás usando la página y cuándo fue la última vez que entraste. Solo lo ve él, para atender mejor los pedidos; no se comparte con nadie más.</li>
+      <li><b>Revisión de guiones:</b> en «Guiones» puedes escribir un guion o una idea y recibir consejos. La respuesta la escribe una inteligencia artificial de forma automática, sin que José la revise antes, y puede equivocarse: es una ayuda, no una promesa. José puede leer tus guiones. Enviar un guion no es hacer un pedido.</li>
     </ol>
     <div class="term-pie">
     <label class="check"><input id="chkTerminos" type="checkbox"> He leído y acepto los términos.</label>
@@ -580,6 +598,7 @@
       <button type="button" data-pest="pNuevo" class="base"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Crear<span class="largo"> video</span></span></button>
       <button type="button" data-pest="pNuevo" data-modo="sinia" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>Video sin IA</button>
       <button type="button" data-pest="pEncargo" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Más creaciones</button>
+      <button type="button" data-pest="pGuion" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/><path d="M9 8h2"/></svg>Guiones</button>
       <button type="button" class="grupo">Recursos</button>
       <button type="button" data-pest="pEstilos" data-modo="estilos" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/></svg>Estilos visuales</button>
       <button type="button" data-pest="pVoces" class="extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg>Voces</button>
@@ -832,6 +851,41 @@
       </div>
     </div>
 
+    <div id="pGuion" class="tarjeta pest oculto">
+      <div id="guInicio">
+        <h2 style="margin-top:0">Guiones</h2>
+        <p class="ayuda">Escribe aquí tu guion o tu idea y recibe una revisión: cómo quedaría el video, sus escenas, qué puedes mejorar y las preguntas que hagan falta. Así sabes cómo va a quedar <b>antes</b> de pedirlo.</p>
+        <div id="guCerrado" class="aviso info oculto">La revisión de guiones está cerrada por ahora. Vuelve más tarde.</div>
+        <label for="guTitulo">Título</label>
+        <input id="guTitulo" type="text" maxlength="80" placeholder="Por ejemplo: El gato astronauta">
+        <label for="guDur">¿Cuánto quieres que dure?</label>
+        <select id="guDur"><option>No sé</option><option>15 s</option><option>30 s</option><option>60 s</option><option>90 s</option></select>
+        <label for="guTexto">Tu guion o tu idea</label>
+        <textarea id="guTexto" maxlength="4000" style="min-height:220px" placeholder="Cuenta qué pasa al principio, en medio y al final. Si ya sabes lo que dice la voz, escríbelo también."></textarea>
+        <div id="guCuenta" class="gu-cuenta">0 / 4000</div>
+        <p class="ayuda">La revisión la hace una inteligencia artificial, sola, en la computadora de José; José puede leer lo que escribas. No pongas datos personales (teléfonos, direcciones, contraseñas). <b>Esto no es un pedido:</b> no se hace ningún video ni gasta tus pedidos de la semana. Puedes enviar 3 guiones al día.</p>
+        <div id="guErr" class="aviso mal oculto"></div>
+        <button id="guEnviar" class="principal" type="button" style="margin-top:14px">Revisar mi guion</button>
+        <div id="guListaCab" class="sec-cab oculto" style="margin-top:28px"><h3>Mis guiones</h3><a href="#" id="guRecargar">Actualizar</a></div>
+        <div id="guLista"></div>
+      </div>
+      <div id="guDetalle" class="oculto">
+        <button id="guVolver" type="button">← Mis guiones</button>
+        <h2 id="guDetTit" style="margin:16px 0 0;overflow-wrap:anywhere"></h2>
+        <div id="guDetCuerpo"></div>
+        <div id="guOtra" class="oculto gu-bloque">
+          <h4>¿Quieres otra revisión?</h4>
+          <label for="guResp">Tus respuestas a las preguntas <small>(opcional)</small></label>
+          <textarea id="guResp" maxlength="1500" style="min-height:110px" placeholder="Responde aquí con tus palabras."></textarea>
+          <label for="guTexto2">Tu guion <small>(cámbialo si quieres)</small></label>
+          <textarea id="guTexto2" maxlength="4000" style="min-height:200px"></textarea>
+          <div id="guErr2" class="aviso mal oculto"></div>
+          <button id="guEnviar2" class="principal" type="button" style="margin-top:14px">Enviar otra vez</button>
+        </div>
+        <p id="guPie" class="ayuda oculto" style="margin-top:20px">Cuando tu guion te guste, ve a «Crear video» y haz tu pedido con él. José lo revisa y lo aprueba como siempre.</p>
+      </div>
+    </div>
+
     <div id="pCuenta" class="tarjeta pest oculto">
       <h2 style="margin-top:0">Créame una cuenta</h2>
       <p class="ayuda">¿Necesitas una cuenta para tu canal? Pídela aquí y José te la crea cuando tenga tiempo, normalmente en la noche.</p>
@@ -1080,6 +1134,25 @@
           if (!u || u.id !== mid || String(u.texto).indexOf('#429') >= 0) return ok('');
           l.push({ id: 'A' + mid.slice(1), de: 'ia', texto: '(Prueba local, sin IA real) ¡Gracias por tu mensaje! José lo leerá y te responderá pronto.', foto: '', fecha: new Date().toISOString() });
           LS.setItem('pp_chat', JSON.stringify(c)); ok('A' + mid.slice(1)); }, 2000); }); },
+      /* Guiones (simulación): la «revisión» de mentira aparece sola a los 6 segundos */
+      enviarGuion: function (t, d) { var titulo = String(d.titulo || '').trim(), texto = String(d.texto || '').slice(0, 4000).trim();
+        if (titulo.length < 3) throw new Error('Ponle un título a tu guion.'); if (texto.length < 40) throw new Error('Escribe tu guion o tu idea con un poco más de detalle.');
+        var G = JSON.parse(LS.getItem('pp_guiones') || '{}'), id = d.id, g;
+        if (id) { g = G[id]; if (!g) throw new Error('Guion no encontrado.'); if (Date.now() < g.rondas[g.rondas.length - 1].listo) throw new Error('Tu guion todavía se está revisando. Espera la respuesta.');
+          if (g.rondas.length >= 3) throw new Error('Este guion ya tuvo sus 3 revisiones. Si quieres, empieza uno nuevo.'); }
+        else { var hoy = new Date().toISOString().slice(0, 10).replace(/-/g, ''); if (Object.keys(G).filter(function (k) { return k.indexOf('G' + hoy) === 0; }).length >= 3) throw new Error('Ya enviaste 3 guiones hoy. Mañana puedes enviar más.');
+          id = 'G' + new Date().toISOString().replace(/\D/g, '').slice(0, 14) + Math.floor(Math.random() * 900 + 100); g = G[id] = { rondas: [] }; }
+        g.rondas.push({ titulo: titulo, texto: texto, duracion: d.duracion || 'No sé', respuestas: g.rondas.length ? String(d.respuestas || '').slice(0, 1500) : '', fecha: new Date().toISOString(), listo: Date.now() + 6000 });
+        LS.setItem('pp_guiones', JSON.stringify(G)); return { id: id, ronda: g.rondas.length }; },
+      misGuiones: function () { var G = JSON.parse(LS.getItem('pp_guiones') || '{}');
+        return { activo: LS.getItem('pp_guiones_off') !== '1', por_dia: 3, rondas: 3, guiones: Object.keys(G).sort().reverse().map(function (id) { var r = G[id].rondas, u = r[r.length - 1];
+          return { id: id, titulo: u.titulo, fecha: u.fecha, rondas: r.length, revisadas: r.length - (Date.now() < u.listo ? 1 : 0) }; }) }; },
+      getGuion: function (t, id) { var g = JSON.parse(LS.getItem('pp_guiones') || '{}')[id]; if (!g) throw new Error('Guion no encontrado.');
+        return { id: id, max_rondas: 3, rondas: g.rondas.map(function (r, i) { var hecho = Date.now() >= r.listo, falla = r.texto.indexOf('#fallo') >= 0;
+          return { n: i + 1, titulo: r.titulo, texto: r.texto, duracion: r.duracion, respuestas: r.respuestas, fecha: r.fecha, no_revisado: hecho && falla ? 'No se pudo revisar ahora. José lo verá; puedes intentarlo otra vez más tarde.' : '',
+            revision: hecho && !falla ? { como_quedaria: '(Prueba local, sin IA real) Tu video empezaría con un plano que llama la atención y contaría la historia en pocas escenas cortas, con voz de narrador y sonido de ambiente.', duracion_estimada: 'Unos 30 segundos (65 palabras)',
+              escenas: [{ se_ve: 'Plano general del lugar; aparece el personaje principal.', se_oye: 'Narrador: «Primera frase del guion.»', segundos: 4 }, { se_ve: 'El personaje hace la acción principal.', se_oye: 'Sonido de ambiente.', segundos: 4 }, { se_ve: 'Final: el personaje mira a cámara.', se_oye: 'Narrador: «Frase final.»', segundos: 4 }],
+              mejoras: ['Empieza con algo que sorprenda en los 3 primeros segundos.', 'Describe cómo es tu personaje para que se vea igual en todas las escenas.'], preguntas: i ? [] : ['¿Cómo es el personaje principal?', '¿Quieres música?'], avisos: r.texto.toLowerCase().indexOf('minecraft') >= 0 ? ['No se pueden usar personajes de otros; te propongo personajes propios con ese aire.'] : [] } : null }; }) }; },
       pedirDescarga: function (t, id) { if (LS.getItem('pp_desc')) throw new Error('Ya pediste la descarga de este video.'); LS.setItem('pp_desc', 'solicitada'); return true; }
     };
   })();
@@ -1796,6 +1869,119 @@
     });
   })();
 
+  /* ---------- Guiones: escribir un guion y leer su revisión automática. NO es un pedido. Todo lo que llega se pinta como TEXTO (textContent). ---------- */
+  var guionEntrar = (function () {
+    var actual = '', ultimo = null, reloj = 0, vueltas = 0;
+    function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+    function cuando(f) { var d = new Date(f); return isNaN(d) ? '' : d.toLocaleDateString('es', { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' }); }
+    function cuenta() { $('guCuenta').textContent = $('guTexto').value.length + ' / 4000'; }
+    $('guTexto').addEventListener('input', cuenta);
+    function lista() {
+      return api('misGuiones', token).then(function (r) {
+        var c = $('guLista'), gs = (r && r.guiones) || []; c.textContent = '';
+        ver($('guCerrado'), !(r && r.activo)); $('guEnviar').disabled = !(r && r.activo);
+        ver($('guListaCab'), gs.length > 0);
+        gs.forEach(function (g) {
+          var b = el('button', 'gu-fila'), espera = g.revisadas < g.rondas; b.type = 'button';
+          b.appendChild(el('b', '', g.titulo || 'Guion sin título'));
+          b.appendChild(el('small', '', cuando(g.fecha) + (g.rondas > 1 ? ' · versión ' + g.rondas : '')));
+          b.appendChild(el('span', 'gu-est ' + (espera ? 'espera' : 'lista'), espera ? 'Revisando…' : 'Revisión lista'));
+          b.addEventListener('click', function () { abrir(g.id); });
+          c.appendChild(b);
+        });
+      }).catch(function (e) { aviso($('guErr'), e.message || String(e)); });
+    }
+    function bloque(titulo) { var d = el('div', 'gu-bloque'); d.appendChild(el('h4', '', titulo)); return d; }
+    function listaDe(d, items, orden) { var u = el(orden ? 'ol' : 'ul'); items.forEach(function (t) { u.appendChild(el('li', '', t)); }); d.appendChild(u); }
+    function pintaRonda(c, r, vieja) {
+      c.appendChild(el('div', 'gu-marca', 'Versión ' + r.n + (r.fecha ? ' · ' + cuando(r.fecha) : '') + (r.duracion && r.duracion !== 'No sé' ? ' · ' + r.duracion : '')));
+      var tu = bloque('Tu guion'); tu.style.marginTop = '0'; tu.appendChild(el('div', 'gu-texto', r.texto)); c.appendChild(tu);
+      if (r.respuestas) { var tr = bloque('Tus respuestas'); tr.appendChild(el('div', 'gu-texto', r.respuestas)); c.appendChild(tr); }
+      var v = r.revision;
+      if (!v) {
+        var e = el('div', 'aviso ' + (r.no_revisado ? 'mal' : 'info gu-espera'), r.no_revisado || (vieja ? 'Esta versión no tuvo revisión.' :
+          'Tu guion se está revisando. Suele tardar unos minutos. La revisión se hace en la computadora de José: si está apagada, llegará cuando la encienda. Puedes cerrar la página y volver luego.'));
+        e.style.marginTop = '20px'; c.appendChild(e); return;
+      }
+      var cab = bloque('Revisión de tu guion'); cab.appendChild(el('div', 'gu-marca', 'Respuesta automática (IA) · puede equivocarse · José decide')); c.appendChild(cab);
+      if (v.avisos && v.avisos.length) { var a = el('div', 'aviso mal'); a.appendChild(el('b', '', 'Ojo con esto:')); listaDe(a, v.avisos); c.appendChild(a); }
+      var q = bloque('Cómo quedaría'); q.appendChild(el('p', '', v.como_quedaria)); if (v.duracion_estimada) q.appendChild(el('p', 'ayuda', 'Duración: ' + v.duracion_estimada)); c.appendChild(q);
+      if (v.escenas && v.escenas.length) {
+        var es = bloque('Escenas (' + v.escenas.length + ')');
+        v.escenas.forEach(function (x, i) {
+          var d = el('div', 'gu-escena'); d.appendChild(el('b', '', 'Escena ' + (i + 1) + (x.segundos ? ' · ' + x.segundos + ' s' : '')));
+          if (x.se_ve) { var s1 = el('span'); s1.appendChild(el('i', '', 'Se ve: ')); s1.appendChild(document.createTextNode(x.se_ve)); d.appendChild(s1); }
+          if (x.se_oye) { var s2 = el('span'); s2.appendChild(el('i', '', 'Se oye: ')); s2.appendChild(document.createTextNode(x.se_oye)); d.appendChild(s2); }
+          es.appendChild(d);
+        });
+        c.appendChild(es);
+      }
+      if (v.mejoras && v.mejoras.length) { var m = bloque('Qué puedes mejorar'); listaDe(m, v.mejoras); c.appendChild(m); }
+      if (v.preguntas && v.preguntas.length) { var p = bloque('Preguntas para ti'); listaDe(p, v.preguntas, true); c.appendChild(p); }
+    }
+    function pintar(g) {
+      ultimo = g;
+      var c = $('guDetCuerpo'), rs = g.rondas || [], u = rs[rs.length - 1]; c.textContent = '';
+      if (!u) { c.appendChild(el('div', 'aviso mal', 'No se pudo leer este guion.')); ver($('guOtra'), false); ver($('guPie'), false); return; }
+      $('guDetTit').textContent = u.titulo || 'Guion sin título';
+      pintaRonda(c, u, false);
+      if (rs.length > 1) {
+        var det = el('details', 'gu-antes'); det.appendChild(el('summary', '', 'Ver versiones anteriores (' + (rs.length - 1) + ')'));
+        rs.slice(0, -1).reverse().forEach(function (r) { var d = el('div'); d.style.marginTop = '16px'; pintaRonda(d, r, true); det.appendChild(d); });
+        c.appendChild(det);
+      }
+      var respondido = !!(u.revision || u.no_revisado), quedan = (g.max_rondas || 3) - rs.length;
+      ver($('guPie'), !!u.revision);
+      if (respondido && quedan > 0) {
+        if ($('guOtra').dataset.de !== g.id + ':' + rs.length) { $('guOtra').dataset.de = g.id + ':' + rs.length; $('guTexto2').value = u.texto; $('guResp').value = ''; aviso($('guErr2'), ''); }
+        $('guEnviar2').textContent = 'Enviar otra vez (te queda' + (quedan > 1 ? 'n ' : ' ') + quedan + ')';
+      }
+      ver($('guOtra'), respondido && quedan > 0);
+      clearTimeout(reloj);
+      if (!respondido && vueltas < 60) reloj = setTimeout(function () { vueltas++; if (actual === g.id) cargar(true); }, 30000);
+    }
+    function cargar(silencio) {
+      var id = actual;
+      if (silencio && (document.hidden || $('pGuion').classList.contains('oculto'))) { clearTimeout(reloj); reloj = setTimeout(function () { if (actual === id) cargar(true); }, 30000); return; }
+      api('getGuion', token, id).then(function (g) { if (actual === id) pintar(g); })
+        .catch(function (e) { if (actual !== id || silencio) return; $('guDetCuerpo').textContent = ''; $('guDetCuerpo').appendChild(el('div', 'aviso mal', e.message || String(e))); });
+    }
+    function abrir(id) {
+      if (!/^G\d{17}$/.test(id || '')) return;
+      actual = id; vueltas = 0; ultimo = null;
+      $('guDetTit').textContent = ''; $('guDetCuerpo').textContent = ''; $('guDetCuerpo').appendChild(el('p', 'ayuda', 'Cargando…'));
+      ver($('guOtra'), false); ver($('guPie'), false); ver($('guInicio'), false); ver($('guDetalle'), true); scrollTo(0, 0);
+      subAbre('guion:' + id, cerrar, 'guion');
+      cargar(false);
+    }
+    function cerrar() { actual = ''; clearTimeout(reloj); ver($('guDetalle'), false); ver($('guInicio'), true); lista(); }
+    subAbrir.guion = abrir;
+    $('guVolver').addEventListener('click', function () { var id = actual; cerrar(); subCierra('guion:' + id); });
+    $('guRecargar').addEventListener('click', function (e) { e.preventDefault(); lista(); });
+    $('guEnviar').addEventListener('click', function () {
+      aviso($('guErr'), '');
+      var titulo = $('guTitulo').value.trim(), texto = $('guTexto').value.trim();
+      if (titulo.length < 3) { aviso($('guErr'), 'Ponle un título a tu guion.'); return; }
+      if (texto.length < 40) { aviso($('guErr'), 'Escribe tu guion o tu idea con un poco más de detalle.'); return; }
+      $('guEnviar').disabled = true;
+      api('enviarGuion', token, { titulo: titulo, texto: texto, duracion: $('guDur').value }).then(function (r) {
+        $('guTitulo').value = ''; $('guTexto').value = ''; $('guDur').selectedIndex = 0; cuenta(); $('guEnviar').disabled = false;
+        abrir(r.id);
+      }).catch(function (e) { aviso($('guErr'), e.message || String(e)); $('guEnviar').disabled = false; });
+    });
+    $('guEnviar2').addEventListener('click', function () {
+      aviso($('guErr2'), '');
+      var texto = $('guTexto2').value.trim(), u = ultimo && ultimo.rondas[ultimo.rondas.length - 1], id = actual;
+      if (!u) return;
+      if (texto.length < 40) { aviso($('guErr2'), 'Escribe tu guion o tu idea con un poco más de detalle.'); return; }
+      $('guEnviar2').disabled = true;
+      api('enviarGuion', token, { id: id, titulo: u.titulo, texto: texto, duracion: u.duracion, respuestas: $('guResp').value.trim() }).then(function () {
+        if (actual === id) { vueltas = 0; cargar(false); scrollTo(0, 0); }
+      }).catch(function (e) { aviso($('guErr2'), e.message || String(e)); }).then(function () { $('guEnviar2').disabled = false; });
+    });
+    return function () { if (!actual) lista(); };
+  })();
+
   /* pestañas */
   document.querySelectorAll('nav button[data-pest]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -1816,6 +2002,7 @@
       if (pe === 'pVoces') pintarVoces();
       if (pe === 'pFav') pintarFav();
       if (pe === 'pBorr') pintarBorradores();
+      if (pe === 'pGuion') guionEntrar();
     });
   });
   /* categorías que se pliegan (computadora) */
