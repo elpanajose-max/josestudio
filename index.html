@@ -103,12 +103,6 @@
   .aviso.mal { background:#3a1717; color:#ffb4b4; }
   .aviso.ok { background:#0f2a1e; color:#7fe3b0; }
   .aviso.info { background:var(--sup2); color:#dedee4; }
-  nav button.con-aviso:has(.av-n)::after { display:none; }
-  .pedido[data-ped] { scroll-margin-top:90px; }
-  .av-caja { margin:16px 0; padding:15px 16px; border-radius:14px; background:#2e2610; border:1px solid #8a7224; color:#f6ecc8; text-align:left; }
-  .av-caja.no { background:#3a1717; border-color:#8a3a3a; color:#ffcaca; }
-  .av-caja b { display:block; margin-bottom:6px; } .av-caja p { margin:6px 0; overflow-wrap:anywhere; } .av-caja small { display:block; margin-top:10px; opacity:.85; }
-  .av-botones { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; } .av-botones button { flex:1 1 180px; min-height:46px; margin:0; }
   /* Guiones */
   .gu-cuenta { text-align:right; color:var(--suave); font-size:14px; margin-top:4px; }
   .gu-fila, .gu-fila:hover:not(:disabled) { display:grid; grid-template-columns:1fr auto; gap:2px 12px; align-items:center; width:100%; text-align:left; padding:14px 16px; margin-top:10px; border-radius:16px; background:var(--sup2); border:1px solid var(--borde); min-height:0; }
@@ -565,13 +559,13 @@
 
   <!-- Términos -->
   <section id="vTerminos" class="tarjeta oculto">
-    <div class="term-cab"><h2>Términos de uso</h2><p>JOSÉ STUDIO · Actualizados el 19 de diciembre de 2026</p></div>
+    <div class="term-cab"><h2>Términos de uso</h2><p>JOSÉ STUDIO · Actualizados el 13 de diciembre de 2026</p></div>
     <ol class="terminos">
       <li>Los videos los hace José con herramientas de inteligencia artificial y se indica que están hechos con IA. La excepción son los <b>videos sin IA</b>, que se montan solo con tus propios videos y fotos.</li>
       <li>Cada video es <b>propiedad compartida</b> de José y de la persona que lo pidió: ambos pueden usarlo.</li>
       <li>José puede rechazar o cambiar cualquier pedido, sin tener que dar explicaciones.</li>
-      <li>Antes de hacer tu video te avisamos si hay algo que pueda dar problemas (una marca, un personaje conocido, una canción con dueño, un tema delicado o perder dinero), y <b>tú decides</b> si se hace así o cambias algo. Puedes pedir estilos como «Pixar» o «Disney» con personajes propios: con inteligencia artificial no creamos personajes de otros, no copiamos juegos y no ponemos a personas reales haciendo o estando donde no estuvieron. <b>Nunca hacemos:</b> contenido sexual o que dañe a menores; la cara o la voz de una persona real sin su permiso, o para engañar o humillar; ni videos que enseñen a hacer daño.</li>
-      <li>Sube solo cosas tuyas o que tengas permiso para usar. Si algo es de otra persona (por ejemplo una canción), te avisamos y, si decides seguir, eres responsable de lo que pase al publicarlo. Tus partidas grabadas de juegos se pueden usar. No subas fotos ni videos de otras personas sin su permiso.</li>
+      <li>No se crean con IA videos de personas reales. Puedes pedir cualquier tipo de animación, por ejemplo «estilo Pixar» o «estilo Disney», siempre con personajes propios o inventados: no se usan personajes, logos ni nombres de películas de otros, ni marcas o música con derechos de autor, ni contenido para adultos, violento o que pueda dañar a menores.</li>
+      <li>Solo sube imágenes, videos o audios que sean tuyos o libres de derechos. En los pedidos con IA, sin personas reales reconocibles.</li>
       <li><b>Videos sin IA:</b> puedes subir videos y fotos tuyos donde salgan personas reales. Al enviarlos aceptas que José los use para hacer tu video y declaras que tienes el permiso de todas las personas que aparecen (y de sus padres o tutores si son menores de edad). Si alguien retira su permiso, avisa a José y ese material se deja de usar y se borra.</li>
       <li>Lo que envías se revisa antes de hacer nada. Los archivos que subes se borran a los 60 días.</li>
       <li>Los videos terminados se ven en tu <b>galería, solo para ver</b>. Para descargar uno hay que pedir permiso y José debe aceptarlo. Una descarga autorizada está disponible 14 días.</li>
@@ -589,7 +583,6 @@
 
   <!-- App -->
   <section id="vApp" class="oculto">
-    <div id="avisosPed" aria-live="polite"></div>
     <div id="waCaja" class="tarjeta oculto">
       <b>¿Quieres que te avisemos por WhatsApp?</b>
       <p class="ayuda">Puedes agregar tu número de WhatsApp para enviarte notificaciones, si así lo deseas. Solo lo ve José.</p>
@@ -598,6 +591,7 @@
       <div id="errWa" class="aviso mal oculto"></div>
       <div class="wa-bot"><button id="btnWa" class="principal" type="button">Guardar mi número</button><button id="btnWaNo" type="button">Ahora no</button></div>
     </div>
+    <div id="avisosPed" aria-live="polite"></div>
     <nav id="menu">
       <button type="button" class="grupo">General</button>
       <button type="button" data-pest="pEstilos" class="activo base"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>Inicio</button>
@@ -792,7 +786,7 @@
         <h2>Revisa y envía</h2>
         <ul id="resumen" class="resumen"></ul>
         <p id="estimado" class="ayuda" style="margin-top:14px"></p>
-        <label class="check" style="margin-top:18px"><input id="derechos" type="checkbox"> <span id="derechosTxt">Lo que subo es mío o tengo permiso para usarlo, incluido el de las personas que aparecen.</span></label>
+        <label class="check" style="margin-top:18px"><input id="derechos" type="checkbox"> <span id="derechosTxt">Las imágenes, videos y audios que subo son míos o libres de derechos, y no muestran personas reales reconocibles.</span></label>
         <label class="check oculto" id="cajaPermiso" style="margin-top:12px"><input id="permisoPers" type="checkbox"> <span>Acepto que José use los videos y fotos que subo para hacer este video, y declaro que tengo el permiso de todas las personas que aparecen en ellos (y de sus padres o tutores si son menores). He leído y acepto los <a href="#" id="lnkTermPed">términos de uso</a>.</span></label>
         <p class="ayuda">Tu pedido llega a un buzón. José lee un resumen y lo aprueba antes de empezar.</p>
       </div>
@@ -850,7 +844,7 @@
         <select id="enPara"><option>Para mí</option><option>Para un negocio</option><option>Para vender</option><option>Para regalar</option><option>Para los canales de José</option></select>
         <label for="enEnlaces">Ejemplos o referencias <small>(opcional: enlaces o nombres, uno por línea)</small></label>
         <textarea id="enEnlaces" maxlength="500" rows="2" placeholder="Un enlace de algo parecido a lo que quieres"></textarea>
-        <label class="check" style="margin-top:16px"><input id="enDerechos" type="checkbox"> Tengo derecho a usar lo que mando. Si pido algo de otros, me avisarán antes de hacerlo.</label>
+        <label class="check" style="margin-top:16px"><input id="enDerechos" type="checkbox"> Lo que pido es original: sin personajes, logos, marcas, canciones ni artistas de otros.</label>
         <div id="enErr" class="aviso mal oculto"></div>
         <div id="enOk" class="aviso ok oculto"></div>
         <button id="enEnviar" class="principal" type="button" style="margin-top:14px">Enviar a José</button>
@@ -1154,16 +1148,11 @@
         return { activo: LS.getItem('pp_guiones_off') !== '1', por_dia: 3, rondas: 3, guiones: Object.keys(G).sort().reverse().map(function (id) { var r = G[id].rondas, u = r[r.length - 1];
           return { id: id, titulo: u.titulo, fecha: u.fecha, rondas: r.length, revisadas: r.length - (Date.now() < u.listo ? 1 : 0) }; }) }; },
       getGuion: function (t, id) { var g = JSON.parse(LS.getItem('pp_guiones') || '{}')[id]; if (!g) throw new Error('Guion no encontrado.');
-        return { id: id, max_rondas: 3, decision: g.decision || null, rondas: g.rondas.map(function (r, i) { var hecho = Date.now() >= r.listo, falla = r.texto.indexOf('#fallo') >= 0;
+        return { id: id, max_rondas: 3, rondas: g.rondas.map(function (r, i) { var hecho = Date.now() >= r.listo, falla = r.texto.indexOf('#fallo') >= 0;
           return { n: i + 1, titulo: r.titulo, texto: r.texto, duracion: r.duracion, respuestas: r.respuestas, fecha: r.fecha, no_revisado: hecho && falla ? 'No se pudo revisar ahora. José lo verá; puedes intentarlo otra vez más tarde.' : '',
             revision: hecho && !falla ? { como_quedaria: '(Prueba local, sin IA real) Tu video empezaría con un plano que llama la atención y contaría la historia en pocas escenas cortas, con voz de narrador y sonido de ambiente.', duracion_estimada: 'Unos 30 segundos (65 palabras)',
               escenas: [{ se_ve: 'Plano general del lugar; aparece el personaje principal.', se_oye: 'Narrador: «Primera frase del guion.»', segundos: 4 }, { se_ve: 'El personaje hace la acción principal.', se_oye: 'Sonido de ambiente.', segundos: 4 }, { se_ve: 'Final: el personaje mira a cámara.', se_oye: 'Narrador: «Frase final.»', segundos: 4 }],
               mejoras: ['Empieza con algo que sorprenda en los 3 primeros segundos.', 'Describe cómo es tu personaje para que se vea igual en todas las escenas.'], preguntas: i ? [] : ['¿Cómo es el personaje principal?', '¿Quieres música?'], avisos: r.texto.toLowerCase().indexOf('minecraft') >= 0 ? ['No se pueden usar personajes de otros; te propongo personajes propios con ese aire.'] : [] } : null }; }) }; },
-      decidirAviso: function (t, tipo, id, k) {
-        if (tipo === 'guion') { var G = JSON.parse(LS.getItem('pp_guiones') || '{}'); if (!G[id]) throw new Error('Guion no encontrado.'); G[id].decision = { decision: k, ronda: G[id].rondas.length }; LS.setItem('pp_guiones', JSON.stringify(G)); }
-        else LS.setItem('pp_aviso_' + id, k);
-        return true;
-      },
       pedirDescarga: function (t, id) { if (LS.getItem('pp_desc')) throw new Error('Ya pediste la descarga de este video.'); LS.setItem('pp_desc', 'solicitada'); return true; }
     };
   })();
@@ -1686,7 +1675,7 @@
     document.querySelectorAll('#modoIA button').forEach(function (b) { b.classList.toggle('activo', (b.dataset.m === 'sin') === sin); });
     ver($('cajaPermiso'), sin);
     $('derechosTxt').textContent = sin ? 'Los videos, fotos y audios que subo son míos o tengo derecho a usarlos.'
-      : 'Lo que subo es mío o tengo permiso para usarlo, incluido el de las personas que aparecen.';
+      : 'Las imágenes, videos y audios que subo son míos o libres de derechos, y no muestran personas reales reconocibles.';
     $('refTit').textContent = sin ? 'Tu material' : 'Referencias';
     $('refAyuda').textContent = sin ? 'Sube aquí los videos y fotos que irán en tu video. Solo se usa lo que tú mandes: ninguna imagen hecha con IA. Para archivos grandes o muchos, pega un enlace.'
       : 'Opcional. Fotos o videos tuyos que ayuden a entender lo que quieres.';
@@ -1847,7 +1836,7 @@
       if (falta) { aviso($('enErr'), 'Completa: ' + falta.t.replace(/[¿?]/g, '') + '.'); return; }
       var idea = $('enIdea').value.trim();
       if (idea.length < 15) { aviso($('enErr'), 'Cuéntale tu idea con un poco más de detalle.'); return; }
-      if (!$('enDerechos').checked) { aviso($('enErr'), 'Marca la casilla de derechos.'); return; }
+      if (!$('enDerechos').checked) { aviso($('enErr'), 'Marca la casilla: lo que pides es original.'); return; }
       $('enEnviar').disabled = true;
       api('pedirEncargo', token, { tipo: tipo.n, campos: valores, para: $('enPara').value, idea: idea, enlaces: $('enEnlaces').value.trim(), derechos: true }).then(function () {
         aviso($('enOk'), 'Pedido enviado. José lo revisa y te avisa si puede hacerlo.');
@@ -1915,17 +1904,7 @@
         e.style.marginTop = '20px'; c.appendChild(e); return;
       }
       var cab = bloque('Revisión de tu guion'); cab.appendChild(el('div', 'gu-marca', 'Respuesta automática (IA) · puede equivocarse · José decide')); c.appendChild(cab);
-      if ((v.avisos && v.avisos.length) || v.limite) {
-        var dec = ultimo.decision, gid = ultimo.id;
-        c.appendChild(cajaAviso({ textos: v.avisos, propio: v.propio, limite: v.limite, decision: vieja ? '' : dec && dec.ronda === r.n ? dec.decision : '' }, vieja ? function () {} : function (k, hecho, er) {
-          api('decidirAviso', token, 'guion', gid, k).then(function () {
-            ultimo.decision = { decision: k, ronda: r.n }; hecho();
-            if (k !== 'cambiar') return crearDesdeGuion(r, gid, k === 'propio');
-            if ($('guOtra').classList.contains('oculto')) aviso(er, 'Cambia tu idea y envíala como un guion nuevo.'); else { $('guTexto2').focus(); $('guTexto2').scrollIntoView({ block: 'center' }); }
-          }).catch(function (x) { aviso(er, x.message); });
-        }));
-        if (vieja) { var fb = c.lastChild.querySelector('.av-botones'); if (fb) fb.remove(); }
-      }
+      if (v.avisos && v.avisos.length) { var a = el('div', 'aviso mal'); a.appendChild(el('b', '', 'Ojo con esto:')); listaDe(a, v.avisos); c.appendChild(a); }
       var q = bloque('Cómo quedaría'); q.appendChild(el('p', '', v.como_quedaria)); if (v.duracion_estimada) q.appendChild(el('p', 'ayuda', 'Duración: ' + v.duracion_estimada)); c.appendChild(q);
       if (v.escenas && v.escenas.length) {
         var es = bloque('Escenas (' + v.escenas.length + ')');
@@ -2161,7 +2140,7 @@
       ref_enlace: sinIA() ? '' : refUrl(), ref_gusta: refHay() ? refGusta.slice() : [], ref_nota: refHay() ? $('refNota').value.trim() : '',
       enlaces: $('enlaces').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
       fecha_deseada: $('fecha').value, urgente: $('urgente').checked,
-      guion: guionOrigen, declara_derechos: $('derechos').checked, permiso_personas: sinIA() && $('permisoPers').checked, tiene_nota: notas.length > 0,
+      declara_derechos: $('derechos').checked, permiso_personas: sinIA() && $('permisoPers').checked, tiene_nota: notas.length > 0,
       sonidos_detalle: $('sonDet').value.trim(),
       voz_propia: $('voz').value === 'Mi propia voz' ? vozPropia() : '', consiente_voz: $('consienteVoz').checked,
       voz_otros_videos: $('voz').value === 'Mi propia voz' && $('vozOtros').checked
@@ -2193,7 +2172,6 @@
         .then(function (e) { return (e && e.serie) || ''; });
     }).then(function (id) {
       progreso(1, 1, ''); ver($('progreso'), false);
-      guionOrigen = ''; if ($('notaGuion')) $('notaGuion').remove();
       aviso($('okPedido'), 'Pedido ' + (/^PED-\d{6,9}$/.test(id) ? id + ' ' : '') + 'enviado. José lo revisará y verás el estado en «Mis pedidos».');
       clearTimeout(borrReloj); if (borrId) quitarBorrador(borrId); borrId = ''; borrSucio = false; $('borrTxt').textContent = '';
       refGusta = []; ['refLink', 'refNota', 'idea', 'vozDet', 'narrTexto', 'musDet', 'enlaces', 'fecha', 'canalPropio', 'sonDet'].forEach(function (k) { $(k).value = ''; });
@@ -2214,32 +2192,6 @@
   }
   $('envVer').addEventListener('click', function () { envCerrar(); delete subAbiertos.envio; document.querySelector('[data-pest="pMios"]').click(); });
   $('envOtro').addEventListener('click', function () { envCerrar(); subCierra('envio'); });
-
-    /* ---------- aviso: qué se encontró y qué quiere hacer la persona. Todo se pinta como TEXTO. ---------- */
-  var OPC_AVISO = { crear: 'Crearlo así', propio: 'Hacer uno propio con ese estilo', cambiar: 'Cambiar algo' };
-  var guionOrigen = '';                       // si el pedido sale de un guion, se manda su número para no avisar dos veces
-  function cajaAviso(a, alElegir) {
-    var c = el('div', 'av-caja' + (a.limite ? ' no' : ''));
-    c.appendChild(el('b', '', a.limite ? 'Esto así no se puede hacer' : 'Antes de crearlo'));
-    (a.limite ? [a.limite] : []).concat(a.textos || []).forEach(function (t) { c.appendChild(el('p', '', t)); });
-    if (a.decision && OPC_AVISO[a.decision]) { c.appendChild(el('small', '', (a.por === 'jose' ? 'José anotó que elegiste: «' : 'Elegiste: «') + OPC_AVISO[a.decision] + '»')); return c; }
-    var fila = el('div', 'av-botones'), er = el('div', 'aviso mal oculto');
-    (a.limite ? ['cambiar'] : [a.propio ? 'propio' : 'crear', 'cambiar']).forEach(function (k, i) {
-      var b = el('button', i ? '' : 'principal', OPC_AVISO[k]); b.type = 'button';
-      b.onclick = function () { alElegir(k, function () { fila.remove(); c.appendChild(el('small', '', 'Elegiste: «' + OPC_AVISO[k] + '»')); }, er, c); };
-      fila.appendChild(b);
-    });
-    c.appendChild(fila); c.appendChild(er); return c;
-  }
-  function crearDesdeGuion(u, id, propio) {   // lleva el guion a «Crear video»; la persona todavía tiene que enviar su pedido
-    guionOrigen = id;
-    $('idea').value = (u.texto + (propio ? '\n\nCon personajes propios, con ese estilo.' : '')).slice(0, 3000);
-    $('idea').dispatchEvent(new Event('input', { bubbles: true }));
-    irA('pNuevo');
-    var n = $('notaGuion') || el('div', 'aviso info'); n.id = 'notaGuion';
-    n.textContent = 'Ya copiamos tu guion en «Tu idea». Sigue los pasos y envía tu pedido.';
-    $('pNuevo').insertBefore(n, $('pNuevo').firstChild);
-  }
 
   /* mis pedidos */
   var NOMBRES = { 'sin enviar': 'Sin enviar', recibido: 'Recibido', revisando: 'En revisión', esperando: 'Esperando a José',
@@ -2342,7 +2294,7 @@
     f.insertBefore(el('div', 'cuando', fecha), f.lastChild);
     var av = el('div', 'av');
     if (nivel && !hecho) { var ba = el('div', 'barra'), bi = el('div'); bi.style.width = (nivel * 25) + '%'; ba.appendChild(bi); av.appendChild(ba); av.appendChild(el('span', 'pct', (nivel * 25) + '%')); }
-    av.appendChild(el('span', 'estado ' + (p.estado || ''), hecho ? 'Completado' : etiquetaEstado(p)));
+    av.appendChild(el('span', 'estado ' + (p.estado || ''), hecho ? 'Completado' : (NOMBRES[p.estado] || p.estado || '')));
     f.insertBefore(av, f.lastChild);
     return f;
   }
@@ -2409,15 +2361,6 @@
   function avisosDe(pedidos) {
     var visto = guardado('visto') || {}, c = $('avisosPed'), hay = false;
     c.innerHTML = '';
-    var esperan = (pedidos || []).filter(esperaDecision);
-    esperan.forEach(function (p) {
-      hay = true;
-      var n = el('div', 'nota'), t = el('div', '', 'Tu pedido ' + (/^PED-\d{6,9}$/.test(p.serie || '') ? p.serie + ' ' : '') + 'espera tu decisión');
-      t.appendChild(el('small', '', String(p.resumen || '').slice(0, 90)));
-      var b = el('button', '', 'Ver'); b.type = 'button'; b.onclick = function () { irAPedido = p.id; document.querySelector('[data-pest="pMios"]').click(); };
-      n.appendChild(t); n.appendChild(b); c.appendChild(n);
-    });
-    numeroEsperan(esperan.length);
     (pedidos || []).filter(porRevisar).forEach(function (p) {
       hay = true;
       var n = el('div', 'nota'), t = el('div', '', 'Tus imágenes están listas: míralas y dinos si te gustan');
@@ -2435,15 +2378,6 @@
       n.appendChild(t); n.appendChild(b); c.appendChild(n);
     });
     marcaAviso(hay);
-  }
-  var irAPedido = '';
-  function esperaDecision(p) { return !!p.aviso && !p.aviso.decision && /^P\d{17}$/.test(p.id || '') && ['rechazado', 'listo', 'descargado', 'archivado'].indexOf(p.estado) < 0; }
-  function etiquetaEstado(p) { return esperaDecision(p) ? 'Esperando tu decisión' : (NOMBRES[p.estado] || p.estado || ''); }
-  function numeroEsperan(n) {
-    document.querySelectorAll('nav button[data-pest="pMios"]').forEach(function (b) {
-      var i = b.querySelector('.av-n'); if (i) i.remove();
-      if (n) { i = el('i', 'cuenta av-n', String(n)); i.title = 'Pedidos que esperan tu decisión'; b.appendChild(i); }
-    });
   }
   var avisoPed = false, chatSinLeer = false;
   function marcaAviso(si) { avisoPed = si; var x = avisoPed || chatSinLeer; document.querySelectorAll('nav button[data-pest="pMios"]').forEach(function (b) { b.classList.toggle('con-aviso', x); }); }
@@ -2560,13 +2494,12 @@
       avisosDe(r.pedidos);
       cont.innerHTML = '';
       if (!r.pedidos.length) { cont.textContent = 'Todavía no tienes pedidos.'; return; }
-      setTimeout(function () { var x = irAPedido && cont.querySelector('[data-ped="' + irAPedido + '"]'); if (x) { x.scrollIntoView({ block: 'start' }); irAPedido = ''; } }, 60);
       r.pedidos.forEach(function (p) {
-        var d = document.createElement('div'); d.className = 'pedido'; d.setAttribute('data-ped', p.id);
+        var d = document.createElement('div'); d.className = 'pedido';
         var cab = document.createElement('div'); cab.className = 'cab';
         var t = document.createElement('b'); t.textContent = numPed(p);
         var e = document.createElement('span'); e.className = 'estado ' + (p.estado || '');
-        e.textContent = etiquetaEstado(p);
+        e.textContent = NOMBRES[p.estado] || p.estado;
         cab.appendChild(t); cab.appendChild(e); d.appendChild(cab);
         var nivel = { recibido: 1, revisando: 1, esperando: 1, aclaracion: 1, aprobado: 2, cola: 2, produccion: 3, listo: 4, descargado: 4, archivado: 4 }[p.estado] || 0;
         if (nivel) {
@@ -2579,15 +2512,6 @@
         [['Fecha', (p.creado || '').slice(0, 10)], ['Resumen', p.resumen], ['Mensaje de José', p.mensaje]].forEach(function (x) {
           if (!x[1]) return; var q = document.createElement('div'); q.className = 'ayuda'; q.textContent = x[0] + ': ' + x[1]; d.appendChild(q);
         });
-        if (p.aviso && (p.aviso.decision || esperaDecision(p))) d.appendChild(cajaAviso(p.aviso, function (k, hecho, er, caja) {
-          function mandar(texto) { api('decidirAviso', token, 'pedido', p.id, k, texto || '').then(function () { p.aviso.decision = k; hecho(); e.textContent = etiquetaEstado(p); avisosDe(r.pedidos); cargarRecientes(); }).catch(function (x) { aviso(er, x.message); }); }
-          if (k !== 'cambiar') return mandar('');
-          if (caja.querySelector('textarea')) return;
-          var ta = el('textarea'); ta.maxLength = 800; ta.placeholder = 'Cuéntale a José qué quieres cambiar.'; ta.setAttribute('aria-label', 'Qué quieres cambiar');
-          var en = el('button', 'principal', 'Enviar'); en.type = 'button';
-          en.onclick = function () { if (ta.value.trim().length < 5) { aviso(er, 'Escribe qué quieres cambiar.'); return; } ta.remove(); en.remove(); mandar(ta.value.trim()); };
-          caja.appendChild(ta); caja.appendChild(en); ta.focus();
-        }));
         if (p.vista) { var g = document.createElement('div'); g.className = 'ayuda'; g.textContent = 'Míralo en la Galería. ' + (DESC[p.descarga_estado] || ''); d.appendChild(g); }
         if (p.descarga && p.descarga_estado === 'aprobada' && /^https:\/\/(drive|docs)\.google\.com\//.test(p.descarga)) {
           var a = document.createElement('a'); a.href = p.descarga; a.target = '_blank'; a.rel = 'noopener';
