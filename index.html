@@ -340,6 +340,9 @@
   .rev-img small { display:block; margin:6px 0; color:var(--suave); line-height:1.35; } .rev-img .cb, .rev-img .cb:hover:not(:disabled) { width:100%; min-height:40px; padding:4px 8px; font-size:14px; }
   .rev-img.con .m { outline:2px solid var(--lima2); outline-offset:-2px; } .rev-img textarea { width:100%; margin-top:6px; font-size:15px; }
   .rev-grande { position:fixed; inset:0; z-index:40; background:rgba(0,0,0,.92); display:grid; place-items:center; padding:14px; cursor:zoom-out; } .rev-grande img { max-width:100%; max-height:100%; border-radius:12px; }
+  .ref-caja { margin-top:22px; padding:16px; border-radius:18px; background:var(--hondo); border:1px solid var(--borde); } .ref-caja h3 { margin:0 0 4px; font-size:19px; } .ref-caja h3 small { color:var(--suave); font-weight:400; font-size:15px; }
+  .ref-chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; } .ref-chips button, .ref-chips button:hover:not(:disabled) { width:auto; min-height:42px; padding:6px 16px; font-size:15px; border-radius:22px; }
+  .ref-chips button[aria-pressed="true"], .ref-chips button[aria-pressed="true"]:hover:not(:disabled) { background:var(--grad); color:var(--tinta); font-weight:600; }
   .env-hoja { max-width:440px; padding:30px 22px 20px; } .env-hoja h3 { margin:0 0 8px; font-size:26px; } .env-hoja p { line-height:1.5; margin-bottom:20px; } .env-hoja p b { color:var(--txt); }
   .env-ok { width:76px; height:76px; margin:0 auto 16px; border-radius:50%; display:grid; place-items:center; background:var(--grad); }
   .env-ok svg { width:42px; height:42px; fill:none; stroke:var(--tinta); stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
@@ -675,6 +678,21 @@
           <label for="estiloPropio">Describe tu estilo</label>
           <textarea id="estiloPropio" maxlength="300" rows="3" placeholder="Ej.: animación 3D estilo Pixar o Disney con personajes inventados, o dibujos con tiza de colores sobre una pizarra negra"></textarea>
           <label class="check"><input type="checkbox" id="estiloGaleria"> Si a José le gusta cómo queda, puede añadir mi estilo a la galería de estilos con un trozo de mi video como muestra.</label>
+        </div>
+        <div id="cajaRef" class="ref-caja">
+          <h3>¿Viste un video que te gusta? <small>(opcional)</small></h3>
+          <p class="ayuda">Enséñanoslo para entender el estilo que buscas. Lo usamos solo como idea: tu video será original.</p>
+          <label for="refLink">Pega el enlace <small>(YouTube, TikTok, Instagram…)</small></label>
+          <input id="refLink" type="url" inputmode="url" maxlength="500" autocapitalize="none" placeholder="https://...">
+          <div id="refMas" class="oculto">
+            <label id="refGustaTxt">¿Qué te gusta de ese video?</label>
+            <div id="refGusta" class="ref-chips" role="group" aria-labelledby="refGustaTxt"></div>
+            <label for="refNota">Cuéntanos más <small>(opcional)</small></label>
+            <input id="refNota" type="text" maxlength="200" placeholder="Ej.: me gusta cómo se mueve la cámara">
+          </div>
+          <label for="archRef">¿El video es tuyo? Súbelo <small>(hasta 25 MB)</small></label>
+          <input id="archRef" type="file" accept="video/mp4,video/quicktime,video/webm">
+          <ul id="listaRef" class="lista-arch"></ul>
         </div>
         </div>
       </div>
@@ -1310,7 +1328,7 @@
   /* ---------- pedido por pasos ---------- */
   var PASOS = ['Canal', 'Formato', 'Idea', 'Estilo', 'Voz y sonido', 'Referencias', 'Enviar'], paso = 0, formato = '', sinCupo = false;
   /* borradores: el pedido a medias se guarda solo en este dispositivo (sin archivos ni audios) */
-  var B_TXT = ['paraQuien', 'canalJose', 'canalPropio', 'tipo', 'duracion', 'idea', 'estilo', 'estiloPropio', 'voz', 'idioma', 'vozDet', 'narrTexto', 'musica', 'subtitulos', 'musDet', 'sonDet', 'enlaces', 'fecha'];
+  var B_TXT = ['paraQuien', 'canalJose', 'canalPropio', 'tipo', 'duracion', 'idea', 'estilo', 'estiloPropio', 'refLink', 'refNota', 'voz', 'idioma', 'vozDet', 'narrTexto', 'musica', 'subtitulos', 'musDet', 'sonDet', 'enlaces', 'fecha'];
   var B_CHK = ['narracion', 'urgente'], borrId = '', borrSucio = false, borrReloj = 0;
   function borradores() { var l = guardado('borr'); return Array.isArray(l) ? l : []; }
   function contarBorr() { var n = borradores().length; $('nBorr').textContent = n; ver($('nBorr'), n > 0); }
@@ -1376,6 +1394,7 @@
     if (paso === 2 && !$('idea').value.trim() && !notas.length) return 'Escribe la idea o graba una nota de voz.';
     if (paso === 2 && $('idea').value.indexOf('___') >= 0) return 'Cambia los ___ por tu tema.';
     if (paso === 3 && !sinIA() && $('estilo').value === 'Mi propio estilo' && $('estiloPropio').value.trim().length < 10) return 'Describe tu estilo (al menos 10 letras).';
+    if (paso === 3 && !sinIA() && refUrl() && !/^https:\/\/[^\s<>"']{4,}$/.test(refUrl())) return 'El enlace del video que te gusta no es válido. Cópialo entero (empieza por https://) o déjalo vacío.';
     if (paso === 4 && $('voz').value === 'Mi propia voz') {
       if (!vozPropia()) return 'Elige cómo usar tu voz.';
       if (!$('consienteVoz').checked) return 'Marca la casilla de permiso para usar tu voz.';
@@ -1448,8 +1467,8 @@
     var idea = $('idea').value.trim();
     [['Canal', propio ? $('canalPropio').value.trim() : $('canalJose').value], ['Formato', formato + ' · ' + $('duracion').value], ['Tipo', $('tipo').value],
      ['Idea', (idea ? idea.slice(0, 90) + (idea.length > 90 ? '…' : '') : '') + (notas.length ? (idea ? ' + ' : '') + 'nota de voz' : '')],
-     ['Estilo', sinIA() ? 'Sin IA: solo tus videos y fotos' : $('estilo').value === 'Mi propio estilo' ? 'Mi propio estilo: ' + $('estiloPropio').value.trim().slice(0, 80) : $('estilo').value], ['Voz', $('voz').value + ($('voz').value === 'Mi propia voz' && $('vozOtros').checked ? ' (con permiso para otros videos)' : '')], ['Música', $('musica').value], ['Subtítulos', $('subtitulos').value],
-     ['Archivos', (archivos.length + sonidos.length) ? archivos.length + (sinIA() ? ' tuyos para el video, ' : ' de referencia, ') + sonidos.length + ' sonidos' : 'Ninguno']].forEach(function (x) {
+     ['Estilo', sinIA() ? 'Sin IA: solo tus videos y fotos' : $('estilo').value === 'Mi propio estilo' ? 'Mi propio estilo: ' + $('estiloPropio').value.trim().slice(0, 80) : $('estilo').value]].concat(refHay() ? [['Video que te gusta', (refUrl() ? 'con enlace' : 'subido por ti') + (refGusta.length ? ' · ' + refGusta.join(', ').toLowerCase() : '')]] : []).concat([['Voz', $('voz').value + ($('voz').value === 'Mi propia voz' && $('vozOtros').checked ? ' (con permiso para otros videos)' : '')], ['Música', $('musica').value], ['Subtítulos', $('subtitulos').value],
+     ['Archivos', (archivos.length + sonidos.length) ? archivos.length + (sinIA() ? ' tuyos para el video, ' : ' de referencia, ') + sonidos.length + ' sonidos' : 'Ninguno']]).forEach(function (x) {
       var li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
       a.textContent = x[0]; b.textContent = x[1]; li.appendChild(a); li.appendChild(b); u.appendChild(li);
     });
@@ -1818,8 +1837,21 @@
     document.addEventListener('click', function (e) { if (!h.contains(e.target) && !h.classList.contains('oculto')) { ver(h, false); subCierra('mas'); } });
   })();
 
+  /* video de referencia para el estilo: el enlace y lo que le gusta viajan aparte; un video propio va con los demás archivos */
+  var REF_GUSTA = ['Los colores', 'Los personajes', 'La cámara', 'El ritmo', 'La música', 'El ambiente'], refGusta = [];
+  function refUrl() { var v = $('refLink').value.trim(); return v && !/^[a-z]+:/i.test(v) && /^[^\s\/]+\.[^\s]+$/.test(v) ? 'https://' + v : v; }
+  function refHay() { return !sinIA() && (!!refUrl() || archivos.some(function (f) { return f.type.indexOf('video/') === 0; })); }
+  function pintarRef() {
+    var c = $('refGusta'); c.innerHTML = '';
+    REF_GUSTA.forEach(function (g) { var b = el('button', '', g), si = refGusta.indexOf(g) >= 0; b.type = 'button'; b.setAttribute('aria-pressed', si ? 'true' : 'false');
+      b.onclick = function () { var i = refGusta.indexOf(g); if (i >= 0) refGusta.splice(i, 1); else refGusta.push(g); pintarRef(); tocarBorrador(); }; c.appendChild(b); });
+    ver($('refMas'), refHay());
+  }
+  $('refLink').addEventListener('input', pintarRef);
   /* archivos */
-  $('archivos').addEventListener('change', function () {
+  $('archRef').addEventListener('change', anadirArchivos);
+  $('archivos').addEventListener('change', anadirArchivos);
+  function anadirArchivos() {
     var L = opciones.limites;
     Array.prototype.forEach.call(this.files, function (f) {
       var esImg = f.type.indexOf('image/') === 0, mb = f.size / 1048576;
@@ -1829,15 +1861,16 @@
       archivos.push(f);
     });
     this.value = ''; pintarArchivos();
-  });
+  }
   function pintarArchivos() {
-    var ul = $('listaArch'); ul.innerHTML = '';
-    archivos.forEach(function (f, i) {
+    $('listaArch').innerHTML = ''; $('listaRef').innerHTML = '';
+    archivos.forEach(function (f, i) { [$('listaArch')].concat(f.type.indexOf('video/') === 0 && !sinIA() ? [$('listaRef')] : []).forEach(function (ul) {
       var li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('button');
       s.textContent = f.name + ' (' + (f.size / 1048576).toFixed(1) + ' MB)';
       b.type = 'button'; b.textContent = 'Quitar'; b.onclick = function () { archivos.splice(i, 1); pintarArchivos(); };
       li.appendChild(s); li.appendChild(b); ul.appendChild(li);
-    });
+    }); });
+    pintarRef();
   }
 
   /* grabadoras de audio (nota de voz, sonidos, voz propia) */
@@ -1917,6 +1950,7 @@
       musica: $('musica').value, musica_detalle: $('musDet').value.trim(),
       subtitulos: $('subtitulos').value, idioma: $('idioma').value,
       idea: $('idea').value.trim(),
+      ref_enlace: sinIA() ? '' : refUrl(), ref_gusta: refHay() ? refGusta.slice() : [], ref_nota: refHay() ? $('refNota').value.trim() : '',
       enlaces: $('enlaces').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
       fecha_deseada: $('fecha').value, urgente: $('urgente').checked,
       declara_derechos: $('derechos').checked, permiso_personas: sinIA() && $('permisoPers').checked, tiene_nota: notas.length > 0,
@@ -1953,7 +1987,7 @@
       progreso(1, 1, ''); ver($('progreso'), false);
       aviso($('okPedido'), 'Pedido ' + (/^PED-\d{6,9}$/.test(id) ? id + ' ' : '') + 'enviado. José lo revisará y verás el estado en «Mis pedidos».');
       clearTimeout(borrReloj); if (borrId) quitarBorrador(borrId); borrId = ''; borrSucio = false; $('borrTxt').textContent = '';
-      ['idea', 'vozDet', 'narrTexto', 'musDet', 'enlaces', 'fecha', 'canalPropio', 'sonDet'].forEach(function (k) { $(k).value = ''; });
+      refGusta = []; ['refLink', 'refNota', 'idea', 'vozDet', 'narrTexto', 'musDet', 'enlaces', 'fecha', 'canalPropio', 'sonDet'].forEach(function (k) { $(k).value = ''; });
       ['narracion', 'urgente', 'derechos', 'permisoPers', 'consienteVoz', 'vozOtros'].forEach(function (k) { $(k).checked = false; });
       notas.length = 0; sonidos.length = 0; voces.length = 0; archivos = []; formato = ''; pintarFormatos(); ver($('estiloElegido'), false); irPaso(0, true);
       pintarNotas(); pintarSon(); pintarVoz(); pintarArchivos(); actualizar(); refrescarCupo();
